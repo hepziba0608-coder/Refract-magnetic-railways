@@ -12,6 +12,12 @@ import {
   updateMagneticJunctions,
 } from "./railway/junctions.js";
 import {
+  createLevel1State,
+  drawLevel1Destination,
+  resetLevel1,
+  updateLevel1,
+} from "./railway/level1.js";
+import {
   applyMagneticInfluence,
   createMagneticFields,
   cycleFieldPolarity,
@@ -55,7 +61,8 @@ export class Game {
     this.magneticFields = createMagneticFields();
     this.splitter = createMagneticSplitter();
     this.switchState = createSwitchState();
-    this.shuttle = new CargoShuttle(this.network, "top-straight", 175);
+    this.level1 = createLevel1State();
+    this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
     this.hoveredJunctionId = null;
     this.hoveredSwitchId = null;
     this.hoveredFieldId = null;
@@ -75,6 +82,11 @@ export class Game {
     this.polarityBtn = document.getElementById("ctrl-polarity");
     this.switchJ1Btn = document.getElementById("ctrl-switch-j1");
     this.switchJ2Btn = document.getElementById("ctrl-switch-j2");
+    this.resetLevelBtn = document.getElementById("ctrl-reset-level");
+    this.levelCompleteModal = document.getElementById("level-complete-modal");
+    this.levelCompleteSummary = document.getElementById("level-complete-summary");
+    this.levelReplayBtn = document.getElementById("level-replay-btn");
+    this.levelMenuBtn = document.getElementById("level-menu-btn");
     this.speedBtns = Array.from(document.querySelectorAll(".dock-btn--speed"));
 
     this.handleResize = this.resize.bind(this);
@@ -112,6 +124,15 @@ export class Game {
       if (j2) switchJunctionRoute(this.switchState, j2, this.network);
       this.syncControlsUI();
     };
+    this.handleResetLevelClick = () => {
+      this.levelCompleteModal?.classList.add("hidden");
+      resetLevel1(this.level1, this.network, this.switchState, this.shuttle);
+      this.syncControlsUI();
+    };
+    this.handleLevelMenuClick = () => {
+      this.levelCompleteModal?.classList.add("hidden");
+      document.getElementById("back-to-menu-btn")?.click();
+    };
     this.handleSpeedClicks = this.speedBtns.map((btn) => {
       const handler = () => {
         const speed = Number(btn.dataset.speed);
@@ -141,7 +162,12 @@ export class Game {
     this.polarityBtn?.addEventListener("click", this.handlePolarityClick);
     this.switchJ1Btn?.addEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.addEventListener("click", this.handleSwitchJ2Click);
+    this.resetLevelBtn?.addEventListener("click", this.handleResetLevelClick);
+    this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
+    this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
+    this.levelCompleteModal?.classList.add("hidden");
+    resetLevel1(this.level1, this.network, this.switchState, this.shuttle);
     this.syncControlsUI();
   }
 
@@ -384,6 +410,9 @@ export class Game {
     this.polarityBtn?.removeEventListener("click", this.handlePolarityClick);
     this.switchJ1Btn?.removeEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.removeEventListener("click", this.handleSwitchJ2Click);
+    this.resetLevelBtn?.removeEventListener("click", this.handleResetLevelClick);
+    this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
+    this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
   }
 
@@ -412,6 +441,15 @@ export class Game {
     updateMagneticJunctions(this.network, this.shuttle, dt);
     updateSwitchingFeedback(this.switchState, this.network, dt);
     this.shuttle.update(dt);
+
+    const justCompleted = updateLevel1(this.level1, this.shuttle, dt);
+    if (justCompleted) {
+      if (this.levelCompleteSummary) {
+        this.levelCompleteSummary.textContent = `Cargo delivered to Prism Refinery in ${this.level1.elapsed.toFixed(1)}s using magnetic direction routing.`;
+      }
+      this.levelCompleteModal?.classList.remove("hidden");
+      this.syncControlsUI();
+    }
 
     if (this.hudSpeed) {
       this.hudSpeed.textContent = String(Math.round(Math.abs(this.shuttle.currentSpeed)));
@@ -450,6 +488,7 @@ export class Game {
     drawActiveRouteHighlight(ctx, this.network, this.pulsePhase);
     drawStations(ctx, this.pulsePhase);
     drawStationPolarityIndicators(ctx, STATIONS, this.pulsePhase, this.hoveredStationId);
+    drawLevel1Destination(ctx, this.level1, this.pulsePhase);
     drawInteractiveJunctions(
       ctx,
       this.network,

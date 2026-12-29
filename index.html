@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 10 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 11 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.0.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.1.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -258,12 +258,44 @@
     <div class="hud-overlay">
       <div>
         <span class="hud-title">REFRACT: MAGNETIC RAILWAYS</span>
-        <span class="hud-phase">Phase 10 — Railway Switching (Click Switch Levers or Press J / K to Change Route)</span>
+        <span class="hud-phase">Level 01 — Route Cargo from North Depot to Prism Refinery</span>
+      </div>
+      <div class="level-banner" id="level-banner">
+        <span class="level-badge">LEVEL 01</span>
+        <span class="level-tip">Switch <strong>J-01</strong> to <strong>Outer Loop</strong> (Click J-01 or Press J / P)</span>
+        <button id="ctrl-reset-level" class="dock-btn" type="button" title="Reset Level 1">Reset</button>
       </div>
       <button id="back-to-menu-btn" class="hud-menu-btn" type="button">
         &larr; Main Menu (Esc)
       </button>
     </div>
+
+    <!-- Level 1 Complete Overlay -->
+    <section
+      id="level-complete-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="level-complete-title"
+    >
+      <div class="modal-card modal-card--compact">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">DELIVERY CONFIRMED</span>
+            <h2 id="level-complete-title" class="modal-title">Level 01 Complete!</h2>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p class="exit-message" id="level-complete-summary">
+            Cargo safely routed to Prism Refinery using magnetic direction controls.
+          </p>
+        </div>
+        <div class="modal-footer modal-footer--split">
+          <button id="level-menu-btn" class="modal-secondary-btn" type="button">Main Menu</button>
+          <button id="level-replay-btn" class="modal-action-btn" type="button">Replay Level 1</button>
+        </div>
+      </div>
+    </section>
 
     <div class="cargo-dock" role="toolbar" aria-label="Cargo Movement Controls">
       <div class="cargo-telemetry">
