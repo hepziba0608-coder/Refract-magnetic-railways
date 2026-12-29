@@ -21,11 +21,11 @@ export function createMagneticFields() {
     {
       id: "mag-south-junction",
       label: "M-03",
-      x: 660,
+      x: 470,
       y: 580,
-      radius: 92,
+      radius: 88,
       polarity: "+",
-      linkedJunctionId: "junction-south",
+      linkedJunctionId: null,
       pulse: 0,
     },
     {

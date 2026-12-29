@@ -81,6 +81,8 @@ export function createTrackNetwork() {
       id: "junction-north",
       type: "junction",
       label: "J-01",
+      polarity: "+",
+      pulse: 0,
       p0: { x: 640, y: 180 },
       prev: "top-straight",
       branches: [
@@ -174,6 +176,8 @@ export function createTrackNetwork() {
       id: "junction-south",
       type: "junction",
       label: "J-02",
+      polarity: "-",
+      pulse: 0,
       p0: { x: 660, y: 580 },
       next: "bottom-straight",
       branches: [

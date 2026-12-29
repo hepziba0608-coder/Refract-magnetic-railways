@@ -30,6 +30,7 @@ export class CargoShuttle {
     this.animPhase = 0;
     this.lastFieldId = null;
     this.lastSplitterId = null;
+    this.lastJunctionId = null;
     this.wakeParticles = [];
     this.wakeTimer = 0;
 

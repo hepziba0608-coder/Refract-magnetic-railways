@@ -2,11 +2,15 @@ import { GAME_CONFIG } from "./config.js";
 import { CargoShuttle } from "./railway/cargo.js";
 import {
   drawBackgroundElements,
-  drawJunctions,
   drawStations,
   drawSurroundings,
   drawTracks,
 } from "./railway/environment.js";
+import {
+  drawInteractiveJunctions,
+  toggleJunctionPolarity,
+  updateMagneticJunctions,
+} from "./railway/junctions.js";
 import {
   applyMagneticInfluence,
   createMagneticFields,
@@ -210,12 +214,9 @@ export class Game {
 
     const junctionHit = this.findJunctionAt(world.x, world.y);
     if (junctionHit) {
-      if (junctionHit.id === "junction-north") {
-        cycleSplitRoute(this.splitter);
-        this.syncControlsUI();
-      } else {
-        junctionHit.activeBranch = (junctionHit.activeBranch + 1) % junctionHit.branches.length;
-      }
+      toggleJunctionPolarity(junctionHit);
+      updateMagneticJunctions(this.network, this.shuttle, 0);
+      this.syncControlsUI();
     }
   }
 
@@ -237,6 +238,17 @@ export class Game {
       this.syncControlsUI();
     } else if (event.key === "p" || event.key === "P") {
       this.shuttle.togglePolarity();
+      updateMagneticJunctions(this.network, this.shuttle, 0);
+      this.syncControlsUI();
+    } else if (event.key === "j" || event.key === "J") {
+      const j1 = this.network.byId.get("junction-north");
+      if (j1) toggleJunctionPolarity(j1);
+      updateMagneticJunctions(this.network, this.shuttle, 0);
+      this.syncControlsUI();
+    } else if (event.key === "k" || event.key === "K") {
+      const j2 = this.network.byId.get("junction-south");
+      if (j2) toggleJunctionPolarity(j2);
+      updateMagneticJunctions(this.network, this.shuttle, 0);
       this.syncControlsUI();
     } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
       this.shuttle.setDirection(1);
@@ -338,6 +350,7 @@ export class Game {
       dt
     );
     applyMagneticSplitting(this.splitter, this.shuttle, this.network, dt);
+    updateMagneticJunctions(this.network, this.shuttle, dt);
     this.shuttle.update(dt);
 
     if (this.hudSpeed) {
@@ -376,7 +389,13 @@ export class Game {
     drawTracks(ctx, this.network, this.pulsePhase);
     drawStations(ctx, this.pulsePhase);
     drawStationPolarityIndicators(ctx, STATIONS, this.pulsePhase, this.hoveredStationId);
-    drawJunctions(ctx, this.network, this.pulsePhase, this.hoveredJunctionId);
+    drawInteractiveJunctions(
+      ctx,
+      this.network,
+      this.shuttle,
+      this.pulsePhase,
+      this.hoveredJunctionId
+    );
     drawMagneticSplitter(ctx, this.splitter, this.pulsePhase, this.hoveredSplitIndex);
     this.shuttle.render(ctx);
 
