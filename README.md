@@ -34,6 +34,7 @@ refract-magnetic-railways/
 │       ├── splitter.js     # Magnetic refraction splitter & weaker directional route selection
 │       ├── switching.js    # Interactive switch levers, route highlighting & change feedback
 │       ├── obstacles.js    # Overload barriers and polarity-keyed hazard gates
+│       ├── collision.js    # Cargo, boundary & obstacle collision detection + impact effects
 │       ├── levels.js       # Level 01–05 puzzle setups, destinations & completion flow
 │       └── cargo.js        # Magnetic cargo shuttle traversal along connected tracks
 └── assets/
@@ -73,3 +74,4 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 13 — Level 3**: Multi-splitter route challenge (`Prism Nexus`) with three active magnetic splitting points (`PRISM-01`, `PRISM-02`, `PRISM-03`) and sequential destinations (`Prism Refinery` → `Central Relay Bay`).
 - [x] **Phase 14 — Level 4**: Complex railway layout (`Hyperbolic Nexus`) with `J-04` Inner Cross-Bridge, overload barriers, polarity-keyed gates, and multi-stage polarity-dependent routing.
 - [x] **Phase 15 — Level 5**: Final challenging puzzle (`Grand Refractive Convergence`) combining 3 magnetic splitting points, dual polarity gates, overload barriers, and multi-junction switching across 3 sequential destinations.
+- [x] **Phase 16 — Collision System**: Collision detection for cargo units, railway sector boundaries, and track obstacles/polarity gates with impact visuals, failure messages, and instant restart functionality.

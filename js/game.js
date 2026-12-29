@@ -1,4 +1,10 @@
 import { GAME_CONFIG } from "./config.js";
+import {
+  checkCollisions,
+  createCollisionState,
+  drawCollisionImpact,
+  resetCollisionState,
+} from "./railway/collision.js";
 import { CargoShuttle } from "./railway/cargo.js";
 import {
   drawBackgroundElements,
@@ -66,6 +72,7 @@ export class Game {
     this.splitters = createMagneticSplitters();
     this.switchState = createSwitchState();
     this.obstacleState = createObstacleState();
+    this.collisionState = createCollisionState();
     this.levelState = createLevelManagerState();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
     this.hoveredJunctionId = null;
@@ -102,6 +109,11 @@ export class Game {
     this.levelReplayBtn = document.getElementById("level-replay-btn");
     this.levelNextBtn = document.getElementById("level-next-btn");
     this.levelMenuBtn = document.getElementById("level-menu-btn");
+    this.collisionModal = document.getElementById("collision-modal");
+    this.collisionTitle = document.getElementById("collision-title");
+    this.collisionMessage = document.getElementById("collision-message");
+    this.collisionRestartBtn = document.getElementById("collision-restart-btn");
+    this.collisionMenuBtn = document.getElementById("collision-menu-btn");
     this.speedBtns = Array.from(document.querySelectorAll(".dock-btn--speed"));
 
     this.handleResize = this.resize.bind(this);
@@ -141,6 +153,8 @@ export class Game {
     };
     this.handleResetLevelClick = () => {
       this.levelCompleteModal?.classList.add("hidden");
+      this.collisionModal?.classList.add("hidden");
+      resetCollisionState(this.collisionState);
       resetActiveLevel(
         this.levelState,
         this.network,
@@ -162,6 +176,7 @@ export class Game {
     };
     this.handleLevelMenuClick = () => {
       this.levelCompleteModal?.classList.add("hidden");
+      this.collisionModal?.classList.add("hidden");
       document.getElementById("back-to-menu-btn")?.click();
     };
     this.handleSpeedClicks = this.speedBtns.map((btn) => {
@@ -184,7 +199,9 @@ export class Game {
   selectLevel(index) {
     this.levelState.levelIndex = index;
     this.obstacleState.alerts.length = 0;
+    resetCollisionState(this.collisionState);
     this.levelCompleteModal?.classList.add("hidden");
+    this.collisionModal?.classList.add("hidden");
     resetActiveLevel(
       this.levelState,
       this.network,
@@ -222,6 +239,8 @@ export class Game {
     this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.addEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
+    this.collisionRestartBtn?.addEventListener("click", this.handleResetLevelClick);
+    this.collisionMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
     this.selectLevel(0);
   }
@@ -510,6 +529,8 @@ export class Game {
     this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.removeEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
+    this.collisionRestartBtn?.removeEventListener("click", this.handleResetLevelClick);
+    this.collisionMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
   }
 
@@ -541,7 +562,21 @@ export class Game {
     this.shuttle.update(dt);
     updateObstacles(this.levelState.activeObstacles, this.obstacleState, this.shuttle, dt);
 
-    const justCompleted = updateActiveLevel(this.levelState, this.shuttle, dt);
+    const collision = checkCollisions(
+      this.collisionState,
+      this.shuttle,
+      this.levelState.activeObstacles,
+      [],
+      dt
+    );
+    if (collision) {
+      if (this.collisionTitle) this.collisionTitle.textContent = collision.title;
+      if (this.collisionMessage) this.collisionMessage.textContent = collision.message;
+      this.collisionModal?.classList.remove("hidden");
+      this.syncControlsUI();
+    }
+
+    const justCompleted = !this.collisionState.failed && updateActiveLevel(this.levelState, this.shuttle, dt);
     if (justCompleted) {
       const level = getActiveLevel(this.levelState);
       if (this.levelCompleteTitle) {
@@ -608,6 +643,7 @@ export class Game {
     drawSwitchLevers(ctx, this.switchState, this.network, this.hoveredSwitchId);
     drawMagneticSplitters(ctx, this.getActiveSplitters(), this.pulsePhase, this.hoveredSplitHit);
     this.shuttle.render(ctx);
+    drawCollisionImpact(ctx, this.collisionState, this.pulsePhase);
 
     ctx.restore();
   }

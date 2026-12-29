@@ -10,29 +10,10 @@ export function createObstacleState() {
   };
 }
 
-export function updateObstacles(obstacles, obstacleState, shuttle, dt) {
+export function updateObstacles(obstacles, obstacleState, _shuttle, dt) {
   for (const obs of obstacles) {
     if (obs.cooldown > 0) {
       obs.cooldown = Math.max(0, obs.cooldown - dt);
-    }
-
-    const dist = Math.hypot(shuttle.position.x - obs.x, shuttle.position.y - obs.y);
-    if (dist <= obs.radius && obs.cooldown <= 0) {
-      const blocked =
-        obs.type === "barrier" || (obs.type === "polarity-gate" && shuttle.polarity !== obs.requiredPolarity);
-
-      if (blocked) {
-        obs.cooldown = 0.9;
-        shuttle.reverseDirection();
-        shuttle.currentSpeed = -shuttle.currentSpeed * 0.65;
-        obstacleState.alerts.push({
-          x: obs.x,
-          y: obs.y - 28,
-          text: obs.type === "barrier" ? "BARRIER BLOCKED!" : `GATE REQ: ${obs.requiredPolarity}`,
-          color: "#fb7185",
-          life: 1,
-        });
-      }
     }
   }
 

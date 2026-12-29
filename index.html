@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 15 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 16 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.5.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.6.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -299,6 +299,33 @@
           <button id="level-menu-btn" class="modal-secondary-btn" type="button">Main Menu</button>
           <button id="level-replay-btn" class="modal-secondary-btn" type="button">Replay</button>
           <button id="level-next-btn" class="modal-action-btn" type="button">Next: Level 02</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collision / Failure Overlay -->
+    <section
+      id="collision-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="collision-title"
+    >
+      <div class="modal-card modal-card--compact">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker" style="color: #fb7185;">TRANSIT FAILURE</span>
+            <h2 id="collision-title" class="modal-title">Collision Detected</h2>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p class="exit-message" id="collision-message">
+            Cargo collided with a track hazard. Reset the railway and try again.
+          </p>
+        </div>
+        <div class="modal-footer modal-footer--split">
+          <button id="collision-menu-btn" class="modal-secondary-btn" type="button">Main Menu</button>
+          <button id="collision-restart-btn" class="modal-danger-btn" type="button">Restart Level</button>
         </div>
       </div>
     </section>
