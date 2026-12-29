@@ -22,11 +22,13 @@ export class CargoShuttle {
     this.segmentId = startSegmentId;
     this.t = 0.15;
     this.baseSpeed = baseSpeed;
+    this.speedMultiplier = 1;
     this.currentSpeed = 0; // signed speed along track
     this.direction = 1; // 1 = forward, -1 = reverse
     this.isPaused = false;
     this.animPhase = 0;
     this.lastFieldId = null;
+    this.lastSplitterId = null;
     this.wakeParticles = [];
     this.wakeTimer = 0;
 
@@ -57,6 +59,10 @@ export class CargoShuttle {
     this.baseSpeed = Math.max(40, Math.min(340, speed));
   }
 
+  setSpeedMultiplier(multiplier) {
+    this.speedMultiplier = Math.max(0.35, Math.min(1.2, multiplier));
+  }
+
   syncPosition() {
     const seg = this.network.byId.get(this.segmentId);
     if (!seg) return;
@@ -66,7 +72,9 @@ export class CargoShuttle {
   update(dt) {
     this.animPhase += dt * 6;
 
-    const targetVelocity = this.isPaused ? 0 : this.baseSpeed * this.direction;
+    const targetVelocity = this.isPaused
+      ? 0
+      : this.baseSpeed * this.speedMultiplier * this.direction;
     const accelRate = this.isPaused ? 5.5 : 4.2;
     this.currentSpeed += (targetVelocity - this.currentSpeed) * Math.min(1, dt * accelRate);
 

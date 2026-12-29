@@ -7,16 +7,6 @@
 export function createMagneticFields() {
   return [
     {
-      id: "mag-north-junction",
-      label: "M-01",
-      x: 640,
-      y: 180,
-      radius: 92,
-      polarity: "N", // "N" (Forward/Outer), "S" (Reverse/Central), "OFF"
-      linkedJunctionId: "junction-north",
-      pulse: 0,
-    },
-    {
       id: "mag-east-refinery",
       label: "M-02",
       x: 960,
