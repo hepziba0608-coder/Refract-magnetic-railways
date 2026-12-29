@@ -107,6 +107,65 @@ export const LEVELS = [
       if (splitters[2]) splitters[2].selectedIndex = 0; // West Main (skips Relay Bay)
     },
   },
+  {
+    id: 4,
+    badge: "LEVEL 04",
+    title: "Hyperbolic Nexus",
+    tip: "Avoid Overload Block! Route J-01 -> Central, flip Polarity (-), take J-04 Cross-Bridge -> Relay & South!",
+    activeSplitterCount: 1,
+    startSegmentId: "top-straight",
+    startT: 0.05,
+    obstacles: [
+      {
+        id: "obs-outer-block",
+        type: "barrier",
+        x: 780,
+        y: 180,
+        radius: 26,
+        cooldown: 0,
+      },
+      {
+        id: "obs-bridge-gate",
+        type: "polarity-gate",
+        requiredPolarity: "-",
+        x: 545,
+        y: 380,
+        radius: 26,
+        cooldown: 0,
+      },
+    ],
+    destinations: [
+      {
+        name: "CROSS-BRIDGE HUB",
+        x: 410,
+        y: 380,
+        radius: 32,
+      },
+      {
+        name: "SOUTH TERMINAL",
+        x: 580,
+        y: 580,
+        radius: 34,
+      },
+    ],
+    setup({ network, magneticFields, splitters }) {
+      const j1 = network.byId.get("junction-north");
+      const j2 = network.byId.get("junction-south");
+      const j3 = network.byId.get("junction-west");
+      const j4 = network.byId.get("junction-center");
+      if (j1) j1.polarity = "+"; // Central Line
+      if (j2) j2.polarity = "-";
+      if (j3) j3.polarity = "-";
+      if (j4) j4.polarity = "-"; // Initially Central Vert; switch to + (or use lever) for Cross-Bridge
+
+      const m2 = magneticFields.find((f) => f.label === "M-02");
+      const m3 = magneticFields.find((f) => f.label === "M-03");
+      if (m2) m2.polarity = "-";
+      if (m3) m3.polarity = "+"; // Matches (-) cargo cleanly
+
+      if (splitters[0]) splitters[0].selectedIndex = 1;
+    },
+  },
 ];
 
 export function createLevelManagerState() {
@@ -116,6 +175,7 @@ export function createLevelManagerState() {
     completed: false,
     elapsed: 0,
     pulse: 0,
+    activeObstacles: [],
   };
 }
 
@@ -144,6 +204,8 @@ export function resetActiveLevel(
 
   switchState.overrides.clear();
   switchState.notifications.length = 0;
+
+  managerState.activeObstacles = (level.obstacles || []).map((o) => ({ ...o, cooldown: 0 }));
 
   level.setup({ network, magneticFields, splitters });
 

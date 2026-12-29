@@ -26,6 +26,7 @@ import {
   cycleFieldPolarity,
   drawMagneticFields,
 } from "./railway/magnetics.js";
+import { createObstacleState, drawObstacles, updateObstacles } from "./railway/obstacles.js";
 import {
   drawComponentPolarityLinks,
   drawStationPolarityIndicators,
@@ -64,6 +65,7 @@ export class Game {
     this.magneticFields = createMagneticFields();
     this.splitters = createMagneticSplitters();
     this.switchState = createSwitchState();
+    this.obstacleState = createObstacleState();
     this.levelState = createLevelManagerState();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
     this.hoveredJunctionId = null;
@@ -89,6 +91,7 @@ export class Game {
     this.level1Btn = document.getElementById("ctrl-level-1");
     this.level2Btn = document.getElementById("ctrl-level-2");
     this.level3Btn = document.getElementById("ctrl-level-3");
+    this.level4Btn = document.getElementById("ctrl-level-4");
     this.levelBadge = document.getElementById("level-badge");
     this.levelTip = document.getElementById("level-tip");
     this.hudLevelSubtitle = document.getElementById("hud-level-subtitle");
@@ -150,6 +153,7 @@ export class Game {
     this.handleLevel1Click = () => this.selectLevel(0);
     this.handleLevel2Click = () => this.selectLevel(1);
     this.handleLevel3Click = () => this.selectLevel(2);
+    this.handleLevel4Click = () => this.selectLevel(3);
     this.handleLevelNextClick = () => {
       const nextIdx = (this.levelState.levelIndex + 1) % LEVELS.length;
       this.selectLevel(nextIdx);
@@ -177,6 +181,7 @@ export class Game {
 
   selectLevel(index) {
     this.levelState.levelIndex = index;
+    this.obstacleState.alerts.length = 0;
     this.levelCompleteModal?.classList.add("hidden");
     resetActiveLevel(
       this.levelState,
@@ -210,6 +215,7 @@ export class Game {
     this.level1Btn?.addEventListener("click", this.handleLevel1Click);
     this.level2Btn?.addEventListener("click", this.handleLevel2Click);
     this.level3Btn?.addEventListener("click", this.handleLevel3Click);
+    this.level4Btn?.addEventListener("click", this.handleLevel4Click);
     this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.addEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
@@ -455,6 +461,7 @@ export class Game {
     this.level1Btn?.classList.toggle("is-active", this.levelState.levelIndex === 0);
     this.level2Btn?.classList.toggle("is-active", this.levelState.levelIndex === 1);
     this.level3Btn?.classList.toggle("is-active", this.levelState.levelIndex === 2);
+    this.level4Btn?.classList.toggle("is-active", this.levelState.levelIndex === 3);
     if (this.levelNextBtn) {
       const nextNum = ((this.levelState.levelIndex + 1) % LEVELS.length) + 1;
       this.levelNextBtn.textContent =
@@ -494,6 +501,7 @@ export class Game {
     this.level1Btn?.removeEventListener("click", this.handleLevel1Click);
     this.level2Btn?.removeEventListener("click", this.handleLevel2Click);
     this.level3Btn?.removeEventListener("click", this.handleLevel3Click);
+    this.level4Btn?.removeEventListener("click", this.handleLevel4Click);
     this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.removeEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
@@ -526,6 +534,7 @@ export class Game {
     updateSwitchingFeedback(this.switchState, this.network, dt);
     applyMagneticSplitting(this.getActiveSplitters(), this.shuttle, this.network, dt);
     this.shuttle.update(dt);
+    updateObstacles(this.levelState.activeObstacles, this.obstacleState, this.shuttle, dt);
 
     const justCompleted = updateActiveLevel(this.levelState, this.shuttle, dt);
     if (justCompleted) {
@@ -583,6 +592,7 @@ export class Game {
     drawStations(ctx, this.pulsePhase);
     drawStationPolarityIndicators(ctx, STATIONS, this.pulsePhase, this.hoveredStationId);
     drawLevelDestination(ctx, this.levelState, this.pulsePhase);
+    drawObstacles(ctx, this.levelState.activeObstacles, this.obstacleState, this.pulsePhase);
     drawInteractiveJunctions(
       ctx,
       this.network,

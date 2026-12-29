@@ -33,7 +33,8 @@ refract-magnetic-railways/
 │       ├── polarity.js     # Positive/negative polarity indicators & component interactions
 │       ├── splitter.js     # Magnetic refraction splitter & weaker directional route selection
 │       ├── switching.js    # Interactive switch levers, route highlighting & change feedback
-│       ├── levels.js       # Level 01 & Level 02 puzzle setups, destinations & completion flow
+│       ├── obstacles.js    # Overload barriers and polarity-keyed hazard gates
+│       ├── levels.js       # Level 01–04 puzzle setups, destinations & completion flow
 │       └── cargo.js        # Magnetic cargo shuttle traversal along connected tracks
 └── assets/
     ├── audio/          # Sound effects and ambient tracks
@@ -70,4 +71,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 11 — Level 1**: Beginner-friendly railway puzzle (`First Magnetic Transit`) routing cargo from North Depot to Prism Refinery using basic movement and magnetic direction controls.
 - [x] **Phase 12 — Level 2**: Multi-junction puzzle (`Polarity Cascade`) adding junction `J-03`, the Relay Bay spur, and coordinated magnetic coil (`M-03`) + junction (`J-03`) routing.
 - [x] **Phase 13 — Level 3**: Multi-splitter route challenge (`Prism Nexus`) with three active magnetic splitting points (`PRISM-01`, `PRISM-02`, `PRISM-03`) and sequential destinations (`Prism Refinery` → `Central Relay Bay`).
-- [ ] **Phase 14 — Audio, Polish & Final Release** (Upcoming)
+- [x] **Phase 14 — Level 4**: Complex railway layout (`Hyperbolic Nexus`) with `J-04` Inner Cross-Bridge, overload barriers, polarity-keyed gates, and multi-stage polarity-dependent routing.
+- [ ] **Phase 15 — Audio, Polish & Final Release** (Upcoming)

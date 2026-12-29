@@ -11,6 +11,7 @@ export function createSwitchState() {
       ["junction-north", 0],
       ["junction-south", 1],
       ["junction-west", 0],
+      ["junction-center", 0],
     ]),
     notifications: [], // { x, y, text, color, life }
   };
@@ -84,7 +85,12 @@ export function drawActiveRouteHighlight(ctx, network, pulsePhase) {
   const isOuter = j1.activeBranch === 0;
   const activeIds = isOuter
     ? ["top-east-straight", "curve-ne", "east-straight", "curve-se", "bottom-east-straight"]
-    : ["bypass-curve-in", "bypass-vertical", "bypass-curve-out"];
+    : [
+        "bypass-curve-in",
+        "bypass-vertical-upper",
+        "bypass-vertical-lower",
+        "bypass-curve-out",
+      ];
 
   ctx.save();
   ctx.lineCap = "round";
