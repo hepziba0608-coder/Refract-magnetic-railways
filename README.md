@@ -23,8 +23,11 @@ refract-magnetic-railways/
 │   └── style.css       # Core styles, theme variables, and loading screen animations
 ├── js/
 │   ├── config.js       # Game constants, color palette, and configuration
-│   ├── game.js         # Core game state and canvas loop (Phase 01 scaffold)
-│   └── main.js         # Entry point and loading sequence controller
+│   ├── game.js         # Core game loop, viewport scaling, and input handling
+│   ├── main.js         # Entry point, loading sequence, and main menu controller
+│   └── railway/
+│       ├── trackData.js    # 2D railway track layout, stations, pylons, and signals
+│       └── environment.js  # Background elements, surroundings, tracks, and stations renderer
 └── assets/
     ├── audio/          # Sound effects and ambient tracks
     ├── fonts/          # Custom typography (if added)
@@ -49,4 +52,5 @@ Then open `http://localhost:8080` in your browser.
 
 - [x] **Phase 01 — Project Setup**: Folder structure, base HTML/CSS/JS files, README, and initial loading screen.
 - [x] **Phase 02 — Main Menu**: Professional main menu with Play, Instructions, Settings, and Exit options, custom typography, animated background, and smooth hover animations.
-- [ ] **Phase 03 — Core Grid & Track Rendering** (Upcoming)
+- [x] **Phase 03 — Game Environment**: Polished 2D railway game environment with railway surroundings, stations, background elements, and responsive game canvas.
+- [ ] **Phase 04 — Gameplay Mechanics & Cargo Logistics** (Upcoming)

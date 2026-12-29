@@ -1,4 +1,11 @@
 import { GAME_CONFIG } from "./config.js";
+import {
+  drawBackgroundElements,
+  drawStations,
+  drawSurroundings,
+  drawTracks,
+} from "./railway/environment.js";
+import { WORLD_HEIGHT, WORLD_WIDTH } from "./railway/trackData.js";
 
 export class Game {
   constructor(canvas, options = {}) {
@@ -7,7 +14,9 @@ export class Game {
     this.isRunning = false;
     this.animationFrameId = null;
     this.pulsePhase = 0;
+    this.lastTime = 0;
     this.showGrid = options.showGrid ?? true;
+    this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
 
     this.handleResize = this.resize.bind(this);
   }
@@ -23,15 +32,26 @@ export class Game {
 
   resize() {
     const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.floor(window.innerWidth * dpr);
-    this.canvas.height = Math.floor(window.innerHeight * dpr);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    this.canvas.width = Math.floor(width * dpr);
+    this.canvas.height = Math.floor(height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const scale = Math.min(width / WORLD_WIDTH, height / WORLD_HEIGHT) * 0.94;
+    this.viewTransform = {
+      scale,
+      offsetX: (width - WORLD_WIDTH * scale) / 2,
+      offsetY: (height - WORLD_HEIGHT * scale) / 2,
+    };
   }
 
   start() {
     if (this.isRunning) return;
     this.isRunning = true;
-    this.loop();
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
   }
 
   stop() {
@@ -43,56 +63,38 @@ export class Game {
     window.removeEventListener("resize", this.handleResize);
   }
 
-  loop() {
+  loop(now) {
     if (!this.isRunning) return;
-    this.update();
+    const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+
+    this.update(dt);
     this.render();
-    this.animationFrameId = requestAnimationFrame(() => this.loop());
+    this.animationFrameId = requestAnimationFrame((t) => this.loop(t));
   }
 
-  update() {
-    this.pulsePhase += 0.025;
+  update(dt) {
+    this.pulsePhase += dt * 2;
   }
 
   render() {
     const { ctx } = this;
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const { scale, offsetX, offsetY } = this.viewTransform;
 
     ctx.fillStyle = GAME_CONFIG.colors.background;
     ctx.fillRect(0, 0, width, height);
 
-    if (this.showGrid) {
-      const step = GAME_CONFIG.gridSize;
-      ctx.strokeStyle = GAME_CONFIG.colors.gridLine;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x <= width; x += step) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-      }
-      for (let y = 0; y <= height; y += step) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-      }
-      ctx.stroke();
-    }
-
-    const cx = width / 2;
-    const cy = height / 2;
-    const radius = 36 + Math.sin(this.pulsePhase) * 4;
-
     ctx.save();
-    ctx.strokeStyle = GAME_CONFIG.colors.cyan;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
 
-    ctx.fillStyle = GAME_CONFIG.colors.textMuted;
-    ctx.font = "13px Consolas, monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("TRACK GRID INITIALIZED — READY FOR PHASE 03", cx, cy + radius + 32);
+    drawBackgroundElements(ctx, this.pulsePhase, this.showGrid);
+    drawSurroundings(ctx, this.pulsePhase);
+    drawTracks(ctx, this.pulsePhase);
+    drawStations(ctx, this.pulsePhase);
+
     ctx.restore();
   }
 }
