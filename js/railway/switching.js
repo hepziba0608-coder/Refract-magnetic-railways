@@ -10,6 +10,7 @@ export function createSwitchState() {
     leverAnim: new Map([
       ["junction-north", 0],
       ["junction-south", 1],
+      ["junction-west", 0],
     ]),
     notifications: [], // { x, y, text, color, life }
   };

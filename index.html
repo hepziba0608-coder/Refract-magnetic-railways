@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 11 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 12 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.1.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.2.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -258,12 +258,14 @@
     <div class="hud-overlay">
       <div>
         <span class="hud-title">REFRACT: MAGNETIC RAILWAYS</span>
-        <span class="hud-phase">Level 01 — Route Cargo from North Depot to Prism Refinery</span>
+        <span class="hud-phase" id="hud-level-subtitle">Level 01 — Route Cargo from North Depot to Prism Refinery</span>
       </div>
       <div class="level-banner" id="level-banner">
-        <span class="level-badge">LEVEL 01</span>
-        <span class="level-tip">Switch <strong>J-01</strong> to <strong>Outer Loop</strong> (Click J-01 or Press J / P)</span>
-        <button id="ctrl-reset-level" class="dock-btn" type="button" title="Reset Level 1">Reset</button>
+        <span class="level-badge" id="level-badge">LEVEL 01</span>
+        <span class="level-tip" id="level-tip">Switch <strong>J-01</strong> to <strong>Outer Loop</strong> (Click J-01 or Press J / P)</span>
+        <button id="ctrl-level-1" class="dock-btn is-active" type="button">L1</button>
+        <button id="ctrl-level-2" class="dock-btn" type="button">L2</button>
+        <button id="ctrl-reset-level" class="dock-btn" type="button" title="Reset Level">Reset</button>
       </div>
       <button id="back-to-menu-btn" class="hud-menu-btn" type="button">
         &larr; Main Menu (Esc)
@@ -292,7 +294,8 @@
         </div>
         <div class="modal-footer modal-footer--split">
           <button id="level-menu-btn" class="modal-secondary-btn" type="button">Main Menu</button>
-          <button id="level-replay-btn" class="modal-action-btn" type="button">Replay Level 1</button>
+          <button id="level-replay-btn" class="modal-secondary-btn" type="button">Replay</button>
+          <button id="level-next-btn" class="modal-action-btn" type="button">Next: Level 02</button>
         </div>
       </div>
     </section>

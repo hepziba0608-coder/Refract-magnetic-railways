@@ -12,11 +12,12 @@ import {
   updateMagneticJunctions,
 } from "./railway/junctions.js";
 import {
-  createLevel1State,
-  drawLevel1Destination,
-  resetLevel1,
-  updateLevel1,
-} from "./railway/level1.js";
+  createLevelManagerState,
+  drawLevelDestination,
+  getActiveLevel,
+  resetActiveLevel,
+  updateActiveLevel,
+} from "./railway/levels.js";
 import {
   applyMagneticInfluence,
   createMagneticFields,
@@ -61,7 +62,7 @@ export class Game {
     this.magneticFields = createMagneticFields();
     this.splitter = createMagneticSplitter();
     this.switchState = createSwitchState();
-    this.level1 = createLevel1State();
+    this.levelState = createLevelManagerState();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
     this.hoveredJunctionId = null;
     this.hoveredSwitchId = null;
@@ -83,9 +84,16 @@ export class Game {
     this.switchJ1Btn = document.getElementById("ctrl-switch-j1");
     this.switchJ2Btn = document.getElementById("ctrl-switch-j2");
     this.resetLevelBtn = document.getElementById("ctrl-reset-level");
+    this.level1Btn = document.getElementById("ctrl-level-1");
+    this.level2Btn = document.getElementById("ctrl-level-2");
+    this.levelBadge = document.getElementById("level-badge");
+    this.levelTip = document.getElementById("level-tip");
+    this.hudLevelSubtitle = document.getElementById("hud-level-subtitle");
     this.levelCompleteModal = document.getElementById("level-complete-modal");
+    this.levelCompleteTitle = document.getElementById("level-complete-title");
     this.levelCompleteSummary = document.getElementById("level-complete-summary");
     this.levelReplayBtn = document.getElementById("level-replay-btn");
+    this.levelNextBtn = document.getElementById("level-next-btn");
     this.levelMenuBtn = document.getElementById("level-menu-btn");
     this.speedBtns = Array.from(document.querySelectorAll(".dock-btn--speed"));
 
@@ -126,8 +134,20 @@ export class Game {
     };
     this.handleResetLevelClick = () => {
       this.levelCompleteModal?.classList.add("hidden");
-      resetLevel1(this.level1, this.network, this.switchState, this.shuttle);
+      resetActiveLevel(
+        this.levelState,
+        this.network,
+        this.magneticFields,
+        this.switchState,
+        this.shuttle
+      );
       this.syncControlsUI();
+    };
+    this.handleLevel1Click = () => this.selectLevel(0);
+    this.handleLevel2Click = () => this.selectLevel(1);
+    this.handleLevelNextClick = () => {
+      const nextIdx = (this.levelState.levelIndex + 1) % 2;
+      this.selectLevel(nextIdx);
     };
     this.handleLevelMenuClick = () => {
       this.levelCompleteModal?.classList.add("hidden");
@@ -143,6 +163,19 @@ export class Game {
       };
       return { btn, handler };
     });
+  }
+
+  selectLevel(index) {
+    this.levelState.levelIndex = index;
+    this.levelCompleteModal?.classList.add("hidden");
+    resetActiveLevel(
+      this.levelState,
+      this.network,
+      this.magneticFields,
+      this.switchState,
+      this.shuttle
+    );
+    this.syncControlsUI();
   }
 
   setShowGrid(visible) {
@@ -163,12 +196,13 @@ export class Game {
     this.switchJ1Btn?.addEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.addEventListener("click", this.handleSwitchJ2Click);
     this.resetLevelBtn?.addEventListener("click", this.handleResetLevelClick);
+    this.level1Btn?.addEventListener("click", this.handleLevel1Click);
+    this.level2Btn?.addEventListener("click", this.handleLevel2Click);
     this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
+    this.levelNextBtn?.addEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
-    this.levelCompleteModal?.classList.add("hidden");
-    resetLevel1(this.level1, this.network, this.switchState, this.shuttle);
-    this.syncControlsUI();
+    this.selectLevel(0);
   }
 
   resize() {
@@ -380,6 +414,18 @@ export class Game {
       const route = this.splitter.routes[this.splitter.selectedIndex];
       this.hudSplit.textContent = `${route.label.toUpperCase()} ${route.strengthPct}%`;
     }
+    const level = getActiveLevel(this.levelState);
+    if (this.levelBadge) this.levelBadge.textContent = level.badge;
+    if (this.levelTip) this.levelTip.textContent = level.tip;
+    if (this.hudLevelSubtitle) {
+      this.hudLevelSubtitle.textContent = `${level.badge} — ${level.title} (Goal: ${level.destination.name})`;
+    }
+    this.level1Btn?.classList.toggle("is-active", this.levelState.levelIndex === 0);
+    this.level2Btn?.classList.toggle("is-active", this.levelState.levelIndex === 1);
+    if (this.levelNextBtn) {
+      this.levelNextBtn.textContent =
+        this.levelState.levelIndex === 0 ? "Next: Level 02" : "Back to Level 01";
+    }
     this.speedBtns.forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.speed) === this.shuttle.baseSpeed);
     });
@@ -411,7 +457,10 @@ export class Game {
     this.switchJ1Btn?.removeEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.removeEventListener("click", this.handleSwitchJ2Click);
     this.resetLevelBtn?.removeEventListener("click", this.handleResetLevelClick);
+    this.level1Btn?.removeEventListener("click", this.handleLevel1Click);
+    this.level2Btn?.removeEventListener("click", this.handleLevel2Click);
     this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
+    this.levelNextBtn?.removeEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
   }
@@ -442,10 +491,14 @@ export class Game {
     updateSwitchingFeedback(this.switchState, this.network, dt);
     this.shuttle.update(dt);
 
-    const justCompleted = updateLevel1(this.level1, this.shuttle, dt);
+    const justCompleted = updateActiveLevel(this.levelState, this.shuttle, dt);
     if (justCompleted) {
+      const level = getActiveLevel(this.levelState);
+      if (this.levelCompleteTitle) {
+        this.levelCompleteTitle.textContent = `${level.badge} Complete!`;
+      }
       if (this.levelCompleteSummary) {
-        this.levelCompleteSummary.textContent = `Cargo delivered to Prism Refinery in ${this.level1.elapsed.toFixed(1)}s using magnetic direction routing.`;
+        this.levelCompleteSummary.textContent = `Cargo delivered to ${level.destination.name} in ${this.levelState.elapsed.toFixed(1)}s.`;
       }
       this.levelCompleteModal?.classList.remove("hidden");
       this.syncControlsUI();
@@ -488,7 +541,7 @@ export class Game {
     drawActiveRouteHighlight(ctx, this.network, this.pulsePhase);
     drawStations(ctx, this.pulsePhase);
     drawStationPolarityIndicators(ctx, STATIONS, this.pulsePhase, this.hoveredStationId);
-    drawLevel1Destination(ctx, this.level1, this.pulsePhase);
+    drawLevelDestination(ctx, this.levelState, this.pulsePhase);
     drawInteractiveJunctions(
       ctx,
       this.network,

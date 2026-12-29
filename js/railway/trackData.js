@@ -1,8 +1,6 @@
 /**
  * Connected 2D Magnetic Railway Track System (Bidirectional)
  * Coordinates are defined in a 1200x760 world space and scaled to fit any viewport.
- * Every straight, curved, and junction segment is linked via `next` and `prev`
- * so cargo units can move smoothly in both forward and reverse directions.
  */
 
 export const WORLD_WIDTH = 1200;
@@ -211,14 +209,67 @@ export function createTrackNetwork() {
       cp: { x: 180, y: 580 },
       p1: { x: 180, y: 480 },
       prev: "bottom-straight",
-      next: "west-straight",
+      next: "junction-west",
+    },
+    {
+      id: "junction-west",
+      type: "junction",
+      label: "J-03",
+      polarity: "-",
+      pulse: 0,
+      p0: { x: 180, y: 480 },
+      prev: "curve-sw",
+      branches: [
+        {
+          id: "west-main",
+          label: "West Main",
+          target: "west-straight",
+          preview: { x: 180, y: 390 },
+        },
+        {
+          id: "relay-bay",
+          label: "Relay Bay",
+          target: "relay-curve-in",
+          preview: { x: 235, y: 425 },
+        },
+      ],
+      activeBranch: 0,
+    },
+    {
+      id: "relay-curve-in",
+      type: "curve",
+      p0: { x: 180, y: 480 },
+      cp: { x: 180, y: 380 },
+      p1: { x: 280, y: 380 },
+      prev: "junction-west",
+      next: "relay-straight",
+      isAccent: true,
+    },
+    {
+      id: "relay-straight",
+      type: "straight",
+      p0: { x: 280, y: 380 },
+      p1: { x: 380, y: 380 },
+      prev: "relay-curve-in",
+      next: "relay-curve-out",
+      isAccent: true,
+    },
+    {
+      id: "relay-curve-out",
+      type: "curve",
+      p0: { x: 380, y: 380 },
+      cp: { x: 380, y: 240 },
+      p1: { x: 280, y: 180 },
+      prev: "relay-straight",
+      next: "top-straight",
+      isAccent: true,
     },
     {
       id: "west-straight",
       type: "straight",
       p0: { x: 180, y: 480 },
       p1: { x: 180, y: 280 },
-      prev: "curve-sw",
+      prev: "junction-west",
       next: "curve-nw",
     },
     {
@@ -282,7 +333,6 @@ export function getAdjacentSegmentId(segment, direction) {
     return segment.next;
   }
 
-  // Reverse direction
   if (segment.type === "junction" && !segment.prev) {
     const branch = segment.branches[segment.activeBranch] || segment.branches[0];
     return branch.target;

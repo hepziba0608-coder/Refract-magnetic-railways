@@ -33,7 +33,7 @@ refract-magnetic-railways/
 │       ├── polarity.js     # Positive/negative polarity indicators & component interactions
 │       ├── splitter.js     # Magnetic refraction splitter & weaker directional route selection
 │       ├── switching.js    # Interactive switch levers, route highlighting & change feedback
-│       ├── level1.js       # Level 01 beginner railway puzzle, destination & completion flow
+│       ├── levels.js       # Level 01 & Level 02 puzzle setups, destinations & completion flow
 │       └── cargo.js        # Magnetic cargo shuttle traversal along connected tracks
 └── assets/
     ├── audio/          # Sound effects and ambient tracks
@@ -68,4 +68,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 09 — Magnetic Junctions**: Interactive magnetic junctions (`J-01`, `J-02`) whose railway branch routing dynamically depends on active magnetic polarity (`ATTRACT → Outer Loop`, `REPEL → Central Line`).
 - [x] **Phase 10 — Railway Switching**: Interactive switch levers at junctions, HUD switch controls (`J`/`K`), full-branch route highlighting, and floating route-change feedback.
 - [x] **Phase 11 — Level 1**: Beginner-friendly railway puzzle (`First Magnetic Transit`) routing cargo from North Depot to Prism Refinery using basic movement and magnetic direction controls.
-- [ ] **Phase 12 — Level 2 & Multi-Cargo Challenges** (Upcoming)
+- [x] **Phase 12 — Level 2**: Multi-junction puzzle (`Polarity Cascade`) adding junction `J-03`, the Relay Bay spur, and coordinated magnetic coil (`M-03`) + junction (`J-03`) routing.
+- [ ] **Phase 13 — Audio, Polish & Final Release** (Upcoming)
