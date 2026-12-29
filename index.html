@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refract: Magnetic Railways</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Initial Loading Screen -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="prism-glow prism-glow--cyan" aria-hidden="true"></div>
+    <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
+
+    <main class="loading-card">
+      <div class="brand-badge">PHASE 01 // SYSTEM INIT</div>
+      <h1 class="game-title">
+        <span class="title-refract">REFRACT</span>
+        <span class="title-sub">MAGNETIC RAILWAYS</span>
+      </h1>
+
+      <!-- Animated Magnetic Rail Track -->
+      <div class="rail-track" aria-hidden="true">
+        <div class="rail-line"></div>
+        <div class="mag-train">
+          <span class="train-core"></span>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Status -->
+      <div class="progress-wrapper">
+        <div class="progress-header">
+          <span id="loading-status" class="loading-status">Initializing magnetic coils...</span>
+          <span id="loading-percent" class="loading-percent">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="loading-bar-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <button id="start-btn" class="start-btn" type="button" disabled>
+        CALIBRATING...
+      </button>
+    </main>
+  </div>
+
+  <!-- Main 2D Game Viewport (revealed after loading) -->
+  <div id="game-container" class="game-container hidden">
+    <canvas id="game-canvas"></canvas>
+    <div class="hud-overlay">
+      <span class="hud-title">REFRACT: MAGNETIC RAILWAYS</span>
+      <span class="hud-phase">Phase 01 — Engine Ready</span>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

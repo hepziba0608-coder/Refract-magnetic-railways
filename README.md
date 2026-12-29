@@ -1,0 +1,51 @@
+# Refract: Magnetic Railways
+
+A 2D magnetic railway puzzle & physics game built with HTML5 Canvas, CSS3, and Vanilla JavaScript.
+
+## Overview
+
+In **Refract: Magnetic Railways**, players route high-speed magnetic trains across modular track grids, using electromagnetic polarity switches and refractive prism junctions to guide carriages safely to their destinations.
+
+## Tech Stack
+
+- **HTML5** (Canvas & semantic UI overlay)
+- **CSS3** (Custom properties, keyframe animations, responsive layout)
+- **JavaScript (ES6+ Modules)** (Modular game loop, state management, and rendering)
+
+## Folder Structure
+
+```text
+refract-magnetic-railways/
+├── index.html          # Main entry point & loading screen / game canvas layout
+├── README.md           # Project documentation
+├── .gitignore          # Git ignore rules
+├── css/
+│   └── style.css       # Core styles, theme variables, and loading screen animations
+├── js/
+│   ├── config.js       # Game constants, color palette, and configuration
+│   ├── game.js         # Core game state and canvas loop (Phase 01 scaffold)
+│   └── main.js         # Entry point and loading sequence controller
+└── assets/
+    ├── audio/          # Sound effects and ambient tracks
+    ├── fonts/          # Custom typography (if added)
+    └── images/         # Sprites, tiles, and UI graphics
+```
+
+## Getting Started
+
+Because the project uses ES Modules (`type="module"`), serve the directory over a local HTTP server:
+
+```bash
+# Using Python
+python -m http.server 8080
+
+# Or using Node.js (npx)
+npx serve .
+```
+
+Then open `http://localhost:8080` in your browser.
+
+## Development Phases
+
+- [x] **Phase 01 — Project Setup**: Folder structure, base HTML/CSS/JS files, README, and initial loading screen.
+- [ ] **Phase 02 — Core Grid & Track Rendering** (Upcoming)
