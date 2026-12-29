@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 04 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 05 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v0.4.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v0.5.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -258,11 +258,27 @@
     <div class="hud-overlay">
       <div>
         <span class="hud-title">REFRACT: MAGNETIC RAILWAYS</span>
-        <span class="hud-phase">Phase 04 — Track System &amp; Cargo Routing (Click J-01 to Switch)</span>
+        <span class="hud-phase">Phase 05 — Cargo Movement &amp; Controls (Space: Pause | R: Reverse | Click J-01/J-02)</span>
       </div>
       <button id="back-to-menu-btn" class="hud-menu-btn" type="button">
         &larr; Main Menu (Esc)
       </button>
+    </div>
+
+    <div class="cargo-dock" role="toolbar" aria-label="Cargo Movement Controls">
+      <div class="cargo-telemetry">
+        <span class="telemetry-item">DIR: <strong id="hud-direction">FWD</strong></span>
+        <span class="telemetry-item">SPEED: <strong id="hud-speed">0</strong> u/s</span>
+      </div>
+      <div class="cargo-controls">
+        <button id="ctrl-pause" class="dock-btn" type="button" title="Space">Pause</button>
+        <button id="ctrl-reverse" class="dock-btn" type="button" title="R">Reverse</button>
+        <div class="speed-group" role="group" aria-label="Speed Presets">
+          <button class="dock-btn dock-btn--speed" data-speed="95" type="button">Slow</button>
+          <button class="dock-btn dock-btn--speed is-active" data-speed="175" type="button">Cruise</button>
+          <button class="dock-btn dock-btn--speed" data-speed="275" type="button">Boost</button>
+        </div>
+      </div>
     </div>
   </div>
 

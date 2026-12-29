@@ -20,13 +20,37 @@ export class Game {
     this.showGrid = options.showGrid ?? true;
 
     this.network = createTrackNetwork();
-    this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
+    this.shuttle = new CargoShuttle(this.network, "top-straight", 175);
     this.hoveredJunctionId = null;
     this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
+
+    this.hudDirection = document.getElementById("hud-direction");
+    this.hudSpeed = document.getElementById("hud-speed");
+    this.pauseBtn = document.getElementById("ctrl-pause");
+    this.reverseBtn = document.getElementById("ctrl-reverse");
+    this.speedBtns = Array.from(document.querySelectorAll(".dock-btn--speed"));
 
     this.handleResize = this.resize.bind(this);
     this.handlePointerMove = this.onPointerMove.bind(this);
     this.handlePointerClick = this.onPointerClick.bind(this);
+    this.handleKeyDown = this.onKeyDown.bind(this);
+    this.handlePauseClick = () => {
+      this.shuttle.togglePause();
+      this.syncControlsUI();
+    };
+    this.handleReverseClick = () => {
+      this.shuttle.reverseDirection();
+      this.syncControlsUI();
+    };
+    this.handleSpeedClicks = this.speedBtns.map((btn) => {
+      const handler = () => {
+        const speed = Number(btn.dataset.speed);
+        this.shuttle.setSpeed(speed);
+        this.shuttle.setPaused(false);
+        this.syncControlsUI();
+      };
+      return { btn, handler };
+    });
   }
 
   setShowGrid(visible) {
@@ -36,8 +60,13 @@ export class Game {
   init() {
     this.resize();
     window.addEventListener("resize", this.handleResize);
+    window.addEventListener("keydown", this.handleKeyDown);
     this.canvas.addEventListener("mousemove", this.handlePointerMove);
     this.canvas.addEventListener("click", this.handlePointerClick);
+    this.pauseBtn?.addEventListener("click", this.handlePauseClick);
+    this.reverseBtn?.addEventListener("click", this.handleReverseClick);
+    this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
+    this.syncControlsUI();
   }
 
   resize() {
@@ -49,11 +78,11 @@ export class Game {
     this.canvas.height = Math.floor(height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const scale = Math.min(width / WORLD_WIDTH, height / WORLD_HEIGHT) * 0.94;
+    const scale = Math.min(width / WORLD_WIDTH, height / WORLD_HEIGHT) * 0.9;
     this.viewTransform = {
       scale,
       offsetX: (width - WORLD_WIDTH * scale) / 2,
-      offsetY: (height - WORLD_HEIGHT * scale) / 2,
+      offsetY: (height - WORLD_HEIGHT * scale) / 2 - 12,
     };
   }
 
@@ -88,6 +117,55 @@ export class Game {
     }
   }
 
+  onKeyDown(event) {
+    if (!this.isRunning) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      this.shuttle.togglePause();
+      this.syncControlsUI();
+    } else if (event.key === "r" || event.key === "R") {
+      this.shuttle.reverseDirection();
+      this.syncControlsUI();
+    } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
+      this.shuttle.setDirection(1);
+      this.shuttle.setPaused(false);
+      this.syncControlsUI();
+    } else if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
+      this.shuttle.setDirection(-1);
+      this.shuttle.setPaused(false);
+      this.syncControlsUI();
+    } else if (event.key === "1") {
+      this.shuttle.setSpeed(95);
+      this.syncControlsUI();
+    } else if (event.key === "2") {
+      this.shuttle.setSpeed(175);
+      this.syncControlsUI();
+    } else if (event.key === "3") {
+      this.shuttle.setSpeed(275);
+      this.syncControlsUI();
+    } else if (event.key === "j" || event.key === "J") {
+      const j1 = this.network.byId.get("junction-north");
+      if (j1) j1.activeBranch = (j1.activeBranch + 1) % j1.branches.length;
+    }
+  }
+
+  syncControlsUI() {
+    if (this.pauseBtn) {
+      this.pauseBtn.textContent = this.shuttle.isPaused ? "Resume" : "Pause";
+      this.pauseBtn.classList.toggle("is-active", this.shuttle.isPaused);
+    }
+    if (this.reverseBtn) {
+      this.reverseBtn.classList.toggle("is-active", this.shuttle.direction < 0);
+    }
+    if (this.hudDirection) {
+      this.hudDirection.textContent = this.shuttle.direction >= 0 ? "FWD" : "REV";
+    }
+    this.speedBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", Number(btn.dataset.speed) === this.shuttle.baseSpeed);
+    });
+  }
+
   start() {
     if (this.isRunning) return;
     this.isRunning = true;
@@ -103,8 +181,12 @@ export class Game {
     }
     this.canvas.style.cursor = "default";
     window.removeEventListener("resize", this.handleResize);
+    window.removeEventListener("keydown", this.handleKeyDown);
     this.canvas.removeEventListener("mousemove", this.handlePointerMove);
     this.canvas.removeEventListener("click", this.handlePointerClick);
+    this.pauseBtn?.removeEventListener("click", this.handlePauseClick);
+    this.reverseBtn?.removeEventListener("click", this.handleReverseClick);
+    this.handleSpeedClicks.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
   }
 
   loop(now) {
@@ -120,6 +202,9 @@ export class Game {
   update(dt) {
     this.pulsePhase += dt * 2;
     this.shuttle.update(dt);
+    if (this.hudSpeed) {
+      this.hudSpeed.textContent = String(Math.round(Math.abs(this.shuttle.currentSpeed)));
+    }
   }
 
   render() {

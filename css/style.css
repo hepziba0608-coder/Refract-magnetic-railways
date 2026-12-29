@@ -914,6 +914,82 @@ input[type="range"] {
   box-shadow: 0 0 16px rgba(34, 211, 238, 0.28);
 }
 
+/* Cargo Movement Control Dock */
+.cargo-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.65rem 1rem;
+  background: rgba(11, 17, 31, 0.88);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.cargo-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-right: 1rem;
+  border-right: 1px solid rgba(148, 163, 184, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.telemetry-item strong {
+  color: var(--accent-cyan);
+}
+
+.cargo-controls,
+.speed-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dock-btn {
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.dock-btn:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+.dock-btn.is-active {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+@media (max-width: 680px) {
+  .cargo-dock {
+    flex-direction: column;
+    gap: 0.55rem;
+    width: calc(100vw - 24px);
+  }
+
+  .cargo-telemetry {
+    border-right: none;
+    padding-right: 0;
+  }
+}
+
 @media (max-width: 520px) {
   .menu-shell {
     padding: 2rem 1.4rem 1.5rem;

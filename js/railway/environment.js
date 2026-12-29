@@ -286,23 +286,8 @@ export function drawJunctions(ctx, network, pulsePhase, hoveredJunctionId) {
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "700 11px 'JetBrains Mono', Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(`${junction.label}: ${active.label.toUpperCase()}`, x, y - 28);
+    const labelY = junction.p0.y > 400 ? y + 36 : y - 28;
+    ctx.fillText(`${junction.label}: ${active.label.toUpperCase()}`, x, labelY);
     ctx.restore();
   });
-
-  // Merge junction indicator at (660, 580)
-  ctx.save();
-  ctx.fillStyle = "rgba(11, 17, 31, 0.95)";
-  ctx.strokeStyle = "#818cf8";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(660, 580, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "600 10px 'JetBrains Mono', Consolas, monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("J-02 MERGE", 660, 556);
-  ctx.restore();
 }

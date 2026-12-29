@@ -1,8 +1,8 @@
 /**
- * Connected 2D Magnetic Railway Track System
+ * Connected 2D Magnetic Railway Track System (Bidirectional)
  * Coordinates are defined in a 1200x760 world space and scaled to fit any viewport.
- * Every straight, curved, and junction segment is explicitly linked via `next` or
- * `branches` so cargo units traverse the network seamlessly.
+ * Every straight, curved, and junction segment is linked via `next` and `prev`
+ * so cargo units can move smoothly in both forward and reverse directions.
  */
 
 export const WORLD_WIDTH = 1200;
@@ -71,6 +71,7 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 280, y: 180 },
       p1: { x: 640, y: 180 },
+      prev: "curve-nw",
       next: "junction-north",
     },
     {
@@ -78,6 +79,7 @@ export function createTrackNetwork() {
       type: "junction",
       label: "J-01",
       p0: { x: 640, y: 180 },
+      prev: "top-straight",
       branches: [
         {
           id: "outer-loop",
@@ -99,6 +101,7 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 640, y: 180 },
       p1: { x: 860, y: 180 },
+      prev: "junction-north",
       next: "curve-ne",
     },
     {
@@ -107,6 +110,7 @@ export function createTrackNetwork() {
       p0: { x: 860, y: 180 },
       cp: { x: 960, y: 180 },
       p1: { x: 960, y: 280 },
+      prev: "top-east-straight",
       next: "east-straight",
     },
     {
@@ -114,6 +118,7 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 960, y: 280 },
       p1: { x: 960, y: 480 },
+      prev: "curve-ne",
       next: "curve-se",
     },
     {
@@ -122,6 +127,7 @@ export function createTrackNetwork() {
       p0: { x: 960, y: 480 },
       cp: { x: 960, y: 580 },
       p1: { x: 860, y: 580 },
+      prev: "east-straight",
       next: "bottom-east-straight",
     },
     {
@@ -129,7 +135,8 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 860, y: 580 },
       p1: { x: 660, y: 580 },
-      next: "bottom-straight",
+      prev: "curve-se",
+      next: "junction-south",
     },
     {
       id: "bypass-curve-in",
@@ -137,6 +144,7 @@ export function createTrackNetwork() {
       p0: { x: 640, y: 180 },
       cp: { x: 710, y: 180 },
       p1: { x: 710, y: 260 },
+      prev: "junction-north",
       next: "bypass-vertical",
       isAccent: true,
     },
@@ -145,6 +153,7 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 710, y: 260 },
       p1: { x: 710, y: 500 },
+      prev: "bypass-curve-in",
       next: "bypass-curve-out",
       isAccent: true,
     },
@@ -154,14 +163,38 @@ export function createTrackNetwork() {
       p0: { x: 710, y: 500 },
       cp: { x: 710, y: 580 },
       p1: { x: 660, y: 580 },
-      next: "bottom-straight",
+      prev: "bypass-vertical",
+      next: "junction-south",
       isAccent: true,
+    },
+    {
+      id: "junction-south",
+      type: "junction",
+      label: "J-02",
+      p0: { x: 660, y: 580 },
+      next: "bottom-straight",
+      branches: [
+        {
+          id: "outer-merge",
+          label: "Outer Loop",
+          target: "bottom-east-straight",
+          preview: { x: 750, y: 580 },
+        },
+        {
+          id: "central-merge",
+          label: "Central Line",
+          target: "bypass-curve-out",
+          preview: { x: 705, y: 530 },
+        },
+      ],
+      activeBranch: 0,
     },
     {
       id: "bottom-straight",
       type: "straight",
       p0: { x: 660, y: 580 },
       p1: { x: 280, y: 580 },
+      prev: "junction-south",
       next: "curve-sw",
     },
     {
@@ -170,6 +203,7 @@ export function createTrackNetwork() {
       p0: { x: 280, y: 580 },
       cp: { x: 180, y: 580 },
       p1: { x: 180, y: 480 },
+      prev: "bottom-straight",
       next: "west-straight",
     },
     {
@@ -177,6 +211,7 @@ export function createTrackNetwork() {
       type: "straight",
       p0: { x: 180, y: 480 },
       p1: { x: 180, y: 280 },
+      prev: "curve-sw",
       next: "curve-nw",
     },
     {
@@ -185,6 +220,7 @@ export function createTrackNetwork() {
       p0: { x: 180, y: 280 },
       cp: { x: 180, y: 180 },
       p1: { x: 280, y: 180 },
+      prev: "west-straight",
       next: "top-straight",
     },
   ];
@@ -230,10 +266,19 @@ export function getSegmentLength(segment) {
   return len;
 }
 
-export function getNextSegmentId(segment) {
-  if (segment.type === "junction") {
+export function getAdjacentSegmentId(segment, direction) {
+  if (direction >= 0) {
+    if (segment.type === "junction" && !segment.next) {
+      const branch = segment.branches[segment.activeBranch] || segment.branches[0];
+      return branch.target;
+    }
+    return segment.next;
+  }
+
+  // Reverse direction
+  if (segment.type === "junction" && !segment.prev) {
     const branch = segment.branches[segment.activeBranch] || segment.branches[0];
     return branch.target;
   }
-  return segment.next;
+  return segment.prev;
 }

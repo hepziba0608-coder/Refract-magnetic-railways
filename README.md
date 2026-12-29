@@ -55,4 +55,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 02 — Main Menu**: Professional main menu with Play, Instructions, Settings, and Exit options, custom typography, animated background, and smooth hover animations.
 - [x] **Phase 03 — Game Environment**: Polished 2D railway game environment with railway surroundings, stations, background elements, and responsive game canvas.
 - [x] **Phase 04 — Railway Track System**: Connected straight tracks, curved tracks, and interactive junctions supporting continuous cargo movement.
-- [ ] **Phase 05 — Cargo Logistics & Missions** (Upcoming)
+- [x] **Phase 05 — Cargo Movement**: Smooth bidirectional cargo movement along connected tracks with acceleration/braking, movement controls (keyboard & HUD), direction handling, and wake/levitation animations.
+- [ ] **Phase 06 — Missions & Delivery Scoring** (Upcoming)
