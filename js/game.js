@@ -5,6 +5,16 @@ import {
   drawCollisionImpact,
   resetCollisionState,
 } from "./railway/collision.js";
+import {
+  awardDelivery,
+  awardPuzzleCompletion,
+  createScoreState,
+  drawScorePopups,
+  markRunCollision,
+  resetLevelScore,
+  resetRunCleanFlag,
+  updateScorePopups,
+} from "./railway/score.js";
 import { CargoShuttle } from "./railway/cargo.js";
 import {
   drawBackgroundElements,
@@ -73,6 +83,7 @@ export class Game {
     this.switchState = createSwitchState();
     this.obstacleState = createObstacleState();
     this.collisionState = createCollisionState();
+    this.scoreState = createScoreState();
     this.levelState = createLevelManagerState();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
     this.hoveredJunctionId = null;
@@ -87,6 +98,11 @@ export class Game {
     this.hudSpeed = document.getElementById("hud-speed");
     this.hudMagnet = document.getElementById("hud-magnet");
     this.hudSplit = document.getElementById("hud-split");
+    this.hudScore = document.getElementById("hud-score");
+    this.hudHighScore = document.getElementById("hud-highscore");
+    this.hudCleared = document.getElementById("hud-cleared");
+    this.hudProgressText = document.getElementById("hud-progress-text");
+    this.hudProgressFill = document.getElementById("hud-progress-fill");
     this.pauseBtn = document.getElementById("ctrl-pause");
     this.reverseBtn = document.getElementById("ctrl-reverse");
     this.fieldsBtn = document.getElementById("ctrl-fields");
@@ -106,6 +122,12 @@ export class Game {
     this.levelCompleteModal = document.getElementById("level-complete-modal");
     this.levelCompleteTitle = document.getElementById("level-complete-title");
     this.levelCompleteSummary = document.getElementById("level-complete-summary");
+    this.rewardRank = document.getElementById("reward-rank");
+    this.rewardDelivery = document.getElementById("reward-delivery");
+    this.rewardCompletion = document.getElementById("reward-completion");
+    this.rewardSpeed = document.getElementById("reward-speed");
+    this.rewardClean = document.getElementById("reward-clean");
+    this.rewardTotal = document.getElementById("reward-total");
     this.levelReplayBtn = document.getElementById("level-replay-btn");
     this.levelNextBtn = document.getElementById("level-next-btn");
     this.levelMenuBtn = document.getElementById("level-menu-btn");
@@ -155,6 +177,7 @@ export class Game {
       this.levelCompleteModal?.classList.add("hidden");
       this.collisionModal?.classList.add("hidden");
       resetCollisionState(this.collisionState);
+      resetLevelScore(this.scoreState);
       resetActiveLevel(
         this.levelState,
         this.network,
@@ -200,6 +223,8 @@ export class Game {
     this.levelState.levelIndex = index;
     this.obstacleState.alerts.length = 0;
     resetCollisionState(this.collisionState);
+    resetLevelScore(this.scoreState);
+    resetRunCleanFlag(this.scoreState);
     this.levelCompleteModal?.classList.add("hidden");
     this.collisionModal?.classList.add("hidden");
     resetActiveLevel(
@@ -468,8 +493,27 @@ export class Game {
       const route = this.splitters[0].routes[this.splitters[0].selectedIndex];
       this.hudSplit.textContent = `${route.label.toUpperCase()} ${route.strengthPct}%`;
     }
+    if (this.hudScore) {
+      this.hudScore.textContent = String(this.scoreState.totalScore);
+    }
+    if (this.hudHighScore) {
+      this.hudHighScore.textContent = String(this.scoreState.highScore);
+    }
+    if (this.hudCleared) {
+      this.hudCleared.textContent = `${this.scoreState.clearedLevels.size}/${LEVELS.length}`;
+    }
 
     const level = getActiveLevel(this.levelState);
+    const totalDests = level.destinations.length;
+    const completedDests = this.levelState.completed
+      ? totalDests
+      : this.levelState.destinationIndex;
+    if (this.hudProgressText) {
+      this.hudProgressText.textContent = `${completedDests}/${totalDests}`;
+    }
+    if (this.hudProgressFill) {
+      this.hudProgressFill.style.width = `${Math.round((completedDests / totalDests) * 100)}%`;
+    }
     const currentDest = getCurrentDestination(this.levelState);
     if (this.levelBadge) this.levelBadge.textContent = level.badge;
     if (this.levelTip) this.levelTip.textContent = level.tip;
@@ -570,6 +614,7 @@ export class Game {
       dt
     );
     if (collision) {
+      markRunCollision(this.scoreState);
       if (this.collisionTitle) this.collisionTitle.textContent = collision.title;
       if (this.collisionMessage) this.collisionMessage.textContent = collision.message;
       this.collisionModal?.classList.remove("hidden");
@@ -577,18 +622,36 @@ export class Game {
     }
 
     const justCompleted = !this.collisionState.failed && updateActiveLevel(this.levelState, this.shuttle, dt);
+    if (prevDestIdx !== this.levelState.destinationIndex && !this.levelState.completed) {
+      const level = getActiveLevel(this.levelState);
+      awardDelivery(this.scoreState, level, this.shuttle.position);
+    }
     if (justCompleted) {
       const level = getActiveLevel(this.levelState);
+      awardDelivery(this.scoreState, level, this.shuttle.position);
+      const reward = awardPuzzleCompletion(
+        this.scoreState,
+        level,
+        this.levelState.elapsed,
+        this.shuttle.position
+      );
       if (this.levelCompleteTitle) {
         this.levelCompleteTitle.textContent = `${level.badge} Complete!`;
       }
       if (this.levelCompleteSummary) {
         const lastDest = level.destinations[level.destinations.length - 1];
-        this.levelCompleteSummary.textContent = `Cargo delivered to ${lastDest.name} in ${this.levelState.elapsed.toFixed(1)}s.`;
+        this.levelCompleteSummary.textContent = `Delivered to ${lastDest.name} in ${this.levelState.elapsed.toFixed(1)}s (${reward.clearedCount}/${LEVELS.length} Levels Cleared).`;
       }
+      if (this.rewardRank) this.rewardRank.textContent = `RANK ${reward.rank}`;
+      if (this.rewardDelivery) this.rewardDelivery.textContent = `+${reward.deliveryScore}`;
+      if (this.rewardCompletion) this.rewardCompletion.textContent = `+${reward.completionBonus}`;
+      if (this.rewardSpeed) this.rewardSpeed.textContent = `+${reward.speedBonus}`;
+      if (this.rewardClean) this.rewardClean.textContent = `+${reward.cleanBonus}`;
+      if (this.rewardTotal) this.rewardTotal.textContent = `+${reward.totalEarned}`;
       this.levelCompleteModal?.classList.remove("hidden");
       this.syncControlsUI();
     }
+    updateScorePopups(this.scoreState, dt);
 
     if (this.hudSpeed) {
       this.hudSpeed.textContent = String(Math.round(Math.abs(this.shuttle.currentSpeed)));
@@ -644,6 +707,7 @@ export class Game {
     drawMagneticSplitters(ctx, this.getActiveSplitters(), this.pulsePhase, this.hoveredSplitHit);
     this.shuttle.render(ctx);
     drawCollisionImpact(ctx, this.collisionState, this.pulsePhase);
+    drawScorePopups(ctx, this.scoreState);
 
     ctx.restore();
   }

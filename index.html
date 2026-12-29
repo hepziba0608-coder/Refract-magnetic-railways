@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 16 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 17 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.6.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.7.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -263,6 +263,12 @@
       <div class="level-banner" id="level-banner">
         <span class="level-badge" id="level-badge">LEVEL 01</span>
         <span class="level-tip" id="level-tip">Switch <strong>J-01</strong> to <strong>Outer Loop</strong> (Click J-01 or Press J / P)</span>
+        <div class="level-progress-wrap" title="Current Level Delivery Progress">
+          <span class="level-progress-label" id="hud-progress-text">0/1</span>
+          <div class="level-progress-track">
+            <div class="level-progress-fill" id="hud-progress-fill"></div>
+          </div>
+        </div>
         <button id="ctrl-level-1" class="dock-btn is-active" type="button">L1</button>
         <button id="ctrl-level-2" class="dock-btn" type="button">L2</button>
         <button id="ctrl-level-3" class="dock-btn" type="button">L3</button>
@@ -275,7 +281,7 @@
       </button>
     </div>
 
-    <!-- Level 1 Complete Overlay -->
+    <!-- Level Complete Overlay -->
     <section
       id="level-complete-modal"
       class="modal-backdrop hidden"
@@ -289,11 +295,34 @@
             <span class="modal-kicker">DELIVERY CONFIRMED</span>
             <h2 id="level-complete-title" class="modal-title">Level 01 Complete!</h2>
           </div>
+          <span class="reward-rank-badge" id="reward-rank">RANK S</span>
         </div>
         <div class="modal-body">
           <p class="exit-message" id="level-complete-summary">
-            Cargo safely routed to Prism Refinery using magnetic direction controls.
+            Cargo safely routed to Prism Refinery.
           </p>
+          <div class="reward-breakdown" id="reward-breakdown">
+            <div class="reward-row">
+              <span>Cargo Deliveries</span>
+              <strong id="reward-delivery">+250</strong>
+            </div>
+            <div class="reward-row">
+              <span>Completion Reward</span>
+              <strong id="reward-completion">+400</strong>
+            </div>
+            <div class="reward-row">
+              <span>Speed Bonus</span>
+              <strong id="reward-speed">+0</strong>
+            </div>
+            <div class="reward-row">
+              <span>Clean Run Bonus</span>
+              <strong id="reward-clean">+150</strong>
+            </div>
+            <div class="reward-row reward-row--total">
+              <span>Total Level Reward</span>
+              <strong id="reward-total">+800</strong>
+            </div>
+          </div>
         </div>
         <div class="modal-footer modal-footer--split">
           <button id="level-menu-btn" class="modal-secondary-btn" type="button">Main Menu</button>
@@ -336,6 +365,9 @@
         <span class="telemetry-item">SPEED: <strong id="hud-speed">0</strong> u/s</span>
         <span class="telemetry-item">MAG: <strong id="hud-magnet">CLEAR</strong></span>
         <span class="telemetry-item">SPLIT: <strong id="hud-split">OUTER 40%</strong></span>
+        <span class="telemetry-item">SCORE: <strong id="hud-score">0</strong></span>
+        <span class="telemetry-item">BEST: <strong id="hud-highscore">0</strong></span>
+        <span class="telemetry-item">CLEARED: <strong id="hud-cleared">0/5</strong></span>
       </div>
       <div class="cargo-controls">
         <button id="ctrl-pause" class="dock-btn" type="button" title="Space">Pause</button>
