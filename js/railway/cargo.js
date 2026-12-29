@@ -32,6 +32,7 @@ export class CargoShuttle {
     this.lastSplitterId = null;
     this.lastJunctionId = null;
     this.wakeParticles = [];
+    this.trailPoints = [];
     this.wakeTimer = 0;
 
     this.position = { x: 0, y: 0, angle: 0 };
@@ -122,6 +123,17 @@ export class CargoShuttle {
       this.direction >= 0 ? this.position.angle : normalizeAngle(this.position.angle + Math.PI);
     this.visualAngle = lerpAngle(this.visualAngle, travelHeading, Math.min(1, dt * 12));
 
+    if (!this.isPaused && Math.abs(this.currentSpeed) > 25) {
+      this.trailPoints.unshift({
+        x: this.position.x,
+        y: this.position.y,
+        angle: this.visualAngle,
+      });
+      if (this.trailPoints.length > 7) this.trailPoints.pop();
+    } else if (this.trailPoints.length > 0) {
+      this.trailPoints.pop();
+    }
+
     this.updateWakeParticles(dt);
   }
 
@@ -158,6 +170,22 @@ export class CargoShuttle {
   }
 
   render(ctx) {
+    const polarityColor = this.polarity === "+" ? "#22d3ee" : "#f43f5e";
+
+    // Smooth speed afterimage trail
+    this.trailPoints.forEach((pt, idx) => {
+      const alpha = ((this.trailPoints.length - idx) / this.trailPoints.length) * 0.18;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.angle);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = polarityColor;
+      ctx.beginPath();
+      ctx.roundRect(-18, -8, 36, 16, 5);
+      ctx.fill();
+      ctx.restore();
+    });
+
     // Render wake particles behind shuttle
     this.wakeParticles.forEach((p) => {
       ctx.save();

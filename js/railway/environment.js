@@ -194,7 +194,7 @@ export function drawTracks(ctx, network, pulsePhase) {
 
   ctx.save();
   ctx.lineCap = "round";
-  trackSegments.forEach((seg) => {
+  trackSegments.forEach((seg, idx) => {
     ctx.strokeStyle = seg.isAccent
       ? "rgba(244, 63, 94, 0.72)"
       : `rgba(34, 211, 238, ${0.65 + Math.sin(pulsePhase) * 0.15})`;
@@ -202,6 +202,16 @@ export function drawTracks(ctx, network, pulsePhase) {
     ctx.beginPath();
     traceSegmentPath(ctx, seg);
     ctx.stroke();
+
+    // Animated magnetic energy pulse gliding along each rail segment
+    const pulseT = (pulsePhase * 0.22 + idx * 0.19) % 1;
+    const pt = evaluateSegment(seg, pulseT);
+    ctx.fillStyle = seg.isAccent ? "#fb7185" : "#67e8f9";
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
   });
   ctx.restore();
 }

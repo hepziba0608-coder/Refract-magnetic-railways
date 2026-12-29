@@ -75,6 +75,7 @@ export class Game {
     this.pulsePhase = 0;
     this.lastTime = 0;
     this.showGrid = options.showGrid ?? true;
+    this.sound = options.soundEngine || null;
     this.showFields = true;
 
     this.network = createTrackNetwork();
@@ -110,6 +111,7 @@ export class Game {
     this.polarityBtn = document.getElementById("ctrl-polarity");
     this.switchJ1Btn = document.getElementById("ctrl-switch-j1");
     this.switchJ2Btn = document.getElementById("ctrl-switch-j2");
+    this.audioBtn = document.getElementById("ctrl-audio");
     this.resetLevelBtn = document.getElementById("ctrl-reset-level");
     this.level1Btn = document.getElementById("ctrl-level-1");
     this.level2Btn = document.getElementById("ctrl-level-2");
@@ -156,21 +158,33 @@ export class Game {
     };
     this.handleSplitClick = () => {
       cycleSplitRoute(this.splitters[0]);
+      this.sound?.playSplitSelect();
       this.syncControlsUI();
     };
     this.handlePolarityClick = () => {
-      this.shuttle.togglePolarity();
+      const nextPol = this.shuttle.togglePolarity();
+      this.sound?.playPolarityFlip(nextPol);
       updateMagneticJunctions(this.network, this.shuttle, 0);
       this.syncControlsUI();
     };
     this.handleSwitchJ1Click = () => {
       const j1 = this.network.byId.get("junction-north");
-      if (j1) switchJunctionRoute(this.switchState, j1, this.network);
+      if (j1) {
+        switchJunctionRoute(this.switchState, j1, this.network);
+        this.sound?.playSwitch();
+      }
       this.syncControlsUI();
     };
     this.handleSwitchJ2Click = () => {
       const j2 = this.network.byId.get("junction-south");
-      if (j2) switchJunctionRoute(this.switchState, j2, this.network);
+      if (j2) {
+        switchJunctionRoute(this.switchState, j2, this.network);
+        this.sound?.playSwitch();
+      }
+      this.syncControlsUI();
+    };
+    this.handleAudioClick = () => {
+      this.sound?.toggleMute();
       this.syncControlsUI();
     };
     this.handleResetLevelClick = () => {
@@ -255,6 +269,7 @@ export class Game {
     this.polarityBtn?.addEventListener("click", this.handlePolarityClick);
     this.switchJ1Btn?.addEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.addEventListener("click", this.handleSwitchJ2Click);
+    this.audioBtn?.addEventListener("click", this.handleAudioClick);
     this.resetLevelBtn?.addEventListener("click", this.handleResetLevelClick);
     this.level1Btn?.addEventListener("click", this.handleLevel1Click);
     this.level2Btn?.addEventListener("click", this.handleLevel2Click);
@@ -370,6 +385,7 @@ export class Game {
       selectSplitRoute(targetSplitter, splitHit.routeIndex);
       const j = this.network.byId.get(targetSplitter.junctionId);
       if (j) j.activeBranch = targetSplitter.routes[splitHit.routeIndex].junctionBranch;
+      this.sound?.playSplitSelect();
       this.syncControlsUI();
       return;
     }
@@ -377,26 +393,30 @@ export class Game {
     const switchHit = this.findSwitchAt(world.x, world.y);
     if (switchHit) {
       switchJunctionRoute(this.switchState, switchHit, this.network);
+      this.sound?.playSwitch();
       this.syncControlsUI();
       return;
     }
 
     const fieldHit = this.showFields ? this.findFieldAt(world.x, world.y) : null;
     if (fieldHit) {
-      cycleFieldPolarity(fieldHit);
+      const pol = cycleFieldPolarity(fieldHit);
+      this.sound?.playPolarityFlip(pol);
       return;
     }
 
     const stationHit = this.findStationPolarityAt(world.x, world.y);
     if (stationHit) {
-      toggleComponentPolarity(stationHit);
+      const pol = toggleComponentPolarity(stationHit);
+      this.sound?.playPolarityFlip(pol);
       return;
     }
 
     const junctionHit = this.findJunctionAt(world.x, world.y);
     if (junctionHit) {
       clearSwitchOverride(this.switchState, junctionHit.id);
-      toggleJunctionPolarity(junctionHit);
+      const pol = toggleJunctionPolarity(junctionHit);
+      this.sound?.playPolarityFlip(pol);
       updateMagneticJunctions(this.network, this.shuttle, 0);
       this.syncControlsUI();
     }
@@ -417,24 +437,41 @@ export class Game {
       this.syncControlsUI();
     } else if (event.key === "q" || event.key === "Q") {
       cycleSplitRoute(this.splitters[0]);
+      this.sound?.playSplitSelect();
       this.syncControlsUI();
     } else if (event.key === "w" || event.key === "W") {
-      if (this.getActiveSplitters().length > 1) cycleSplitRoute(this.splitters[1]);
+      if (this.getActiveSplitters().length > 1) {
+        cycleSplitRoute(this.splitters[1]);
+        this.sound?.playSplitSelect();
+      }
       this.syncControlsUI();
     } else if (event.key === "e" || event.key === "E") {
-      if (this.getActiveSplitters().length > 2) cycleSplitRoute(this.splitters[2]);
+      if (this.getActiveSplitters().length > 2) {
+        cycleSplitRoute(this.splitters[2]);
+        this.sound?.playSplitSelect();
+      }
       this.syncControlsUI();
     } else if (event.key === "p" || event.key === "P") {
-      this.shuttle.togglePolarity();
+      const nextPol = this.shuttle.togglePolarity();
+      this.sound?.playPolarityFlip(nextPol);
       updateMagneticJunctions(this.network, this.shuttle, 0);
+      this.syncControlsUI();
+    } else if (event.key === "m" || event.key === "M") {
+      this.sound?.toggleMute();
       this.syncControlsUI();
     } else if (event.key === "j" || event.key === "J") {
       const j1 = this.network.byId.get("junction-north");
-      if (j1) switchJunctionRoute(this.switchState, j1, this.network);
+      if (j1) {
+        switchJunctionRoute(this.switchState, j1, this.network);
+        this.sound?.playSwitch();
+      }
       this.syncControlsUI();
     } else if (event.key === "k" || event.key === "K") {
       const j2 = this.network.byId.get("junction-south");
-      if (j2) switchJunctionRoute(this.switchState, j2, this.network);
+      if (j2) {
+        switchJunctionRoute(this.switchState, j2, this.network);
+        this.sound?.playSwitch();
+      }
       this.syncControlsUI();
     } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
       this.shuttle.setDirection(1);
@@ -466,6 +503,10 @@ export class Game {
     }
     if (this.fieldsBtn) {
       this.fieldsBtn.classList.toggle("is-active", this.showFields);
+    }
+    if (this.audioBtn && this.sound) {
+      this.audioBtn.textContent = this.sound.muted ? "Audio: OFF" : "Audio: ON";
+      this.audioBtn.classList.toggle("is-active", !this.sound.muted);
     }
     if (this.polarityBtn) {
       this.polarityBtn.textContent = `Polarity: ${this.shuttle.polarity}`;
@@ -542,12 +583,14 @@ export class Game {
   start() {
     if (this.isRunning) return;
     this.isRunning = true;
+    this.sound?.startMusic();
     this.lastTime = performance.now();
     this.loop(this.lastTime);
   }
 
   stop() {
     this.isRunning = false;
+    this.sound?.stopMusic();
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
@@ -564,6 +607,7 @@ export class Game {
     this.polarityBtn?.removeEventListener("click", this.handlePolarityClick);
     this.switchJ1Btn?.removeEventListener("click", this.handleSwitchJ1Click);
     this.switchJ2Btn?.removeEventListener("click", this.handleSwitchJ2Click);
+    this.audioBtn?.removeEventListener("click", this.handleAudioClick);
     this.resetLevelBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.level1Btn?.removeEventListener("click", this.handleLevel1Click);
     this.level2Btn?.removeEventListener("click", this.handleLevel2Click);
@@ -615,6 +659,7 @@ export class Game {
     );
     if (collision) {
       markRunCollision(this.scoreState);
+      this.sound?.playCollision();
       if (this.collisionTitle) this.collisionTitle.textContent = collision.title;
       if (this.collisionMessage) this.collisionMessage.textContent = collision.message;
       this.collisionModal?.classList.remove("hidden");
@@ -625,10 +670,12 @@ export class Game {
     if (prevDestIdx !== this.levelState.destinationIndex && !this.levelState.completed) {
       const level = getActiveLevel(this.levelState);
       awardDelivery(this.scoreState, level, this.shuttle.position);
+      this.sound?.playDelivery();
     }
     if (justCompleted) {
       const level = getActiveLevel(this.levelState);
       awardDelivery(this.scoreState, level, this.shuttle.position);
+      this.sound?.playLevelComplete();
       const reward = awardPuzzleCompletion(
         this.scoreState,
         level,

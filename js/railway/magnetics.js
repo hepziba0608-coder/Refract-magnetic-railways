@@ -130,6 +130,19 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
         ctx.stroke();
       }
       ctx.setLineDash([]);
+
+      // Orbital magnetic flux sparks (+ clockwise, - counter-clockwise)
+      const dirSign = field.polarity === "+" ? 1 : -1;
+      for (let s = 0; s < 3; s += 1) {
+        const orbitAngle = pulsePhase * 1.4 * dirSign + (s * Math.PI * 2) / 3;
+        const ox = field.x + Math.cos(orbitAngle) * (field.radius * 0.62);
+        const oy = field.y + Math.sin(orbitAngle) * (field.radius * 0.62);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.globalAlpha = 1;
     }
 

@@ -1,3 +1,4 @@
+import { SoundEngine } from "./audio/soundEngine.js";
 import { GAME_CONFIG } from "./config.js";
 import { Game } from "./game.js";
 
@@ -27,7 +28,8 @@ const gameCanvas = document.getElementById("game-canvas");
 const backToMenuBtn = document.getElementById("back-to-menu-btn");
 
 let settings = loadSettings();
-const game = new Game(gameCanvas, { showGrid: settings.showGrid });
+const soundEngine = new SoundEngine(settings);
+const game = new Game(gameCanvas, { showGrid: settings.showGrid, soundEngine });
 
 function loadSettings() {
   try {
@@ -56,6 +58,7 @@ function applySettings() {
 
   document.body.classList.toggle("fx-minimal", settings.quality === "minimal");
   game.setShowGrid(settings.showGrid);
+  soundEngine.updateSettings(settings);
 }
 
 function runLoadingSequence() {
@@ -127,6 +130,7 @@ function returnToMenu() {
 }
 
 startBtn.addEventListener("click", () => {
+  soundEngine.playMenuClick();
   showMainMenu();
   loadingScreen.classList.add("fade-out");
   window.setTimeout(() => {
@@ -136,6 +140,7 @@ startBtn.addEventListener("click", () => {
 
 menuButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
+    soundEngine.playMenuClick();
     const action = btn.dataset.action;
     if (action === "play") startGame();
     if (action === "instructions") openModal(modalInstructions);

@@ -25,6 +25,8 @@ refract-magnetic-railways/
 │   ├── config.js       # Game constants, color palette, and configuration
 │   ├── game.js         # Core game loop, viewport scaling, and input handling
 │   ├── main.js         # Entry point, loading sequence, and main menu controller
+│   ├── audio/
+│   │   └── soundEngine.js  # Web Audio synth for background music & game SFX
 │   └── railway/
 │       ├── trackData.js    # Connected straight, curved, and junction track graph
 │       ├── environment.js  # Background elements, surroundings, tracks, and stations renderer
@@ -77,3 +79,4 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 15 — Level 5**: Final challenging puzzle (`Grand Refractive Convergence`) combining 3 magnetic splitting points, dual polarity gates, overload barriers, and multi-junction switching across 3 sequential destinations.
 - [x] **Phase 16 — Collision System**: Collision detection for cargo units, railway sector boundaries, and track obstacles/polarity gates with impact visuals, failure messages, and instant restart functionality.
 - [x] **Phase 17 — Score System**: Points for successful cargo deliveries, live score/best/cleared progress HUD, destination progress bar, level completion reward breakdown with rank (`S`/`A`/`B`), persistent high score (`localStorage`), and floating score popups.
+- [x] **Phase 18 — Sound and Animations**: Web Audio ambient maglev music & SFX (switching, polarity, prism split, delivery, level complete, collision), orbital magnetic flux sparks, cargo speed trails, and animated rail energy pulses.
