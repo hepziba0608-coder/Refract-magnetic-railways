@@ -92,6 +92,7 @@ export class Game {
     this.level2Btn = document.getElementById("ctrl-level-2");
     this.level3Btn = document.getElementById("ctrl-level-3");
     this.level4Btn = document.getElementById("ctrl-level-4");
+    this.level5Btn = document.getElementById("ctrl-level-5");
     this.levelBadge = document.getElementById("level-badge");
     this.levelTip = document.getElementById("level-tip");
     this.hudLevelSubtitle = document.getElementById("hud-level-subtitle");
@@ -154,6 +155,7 @@ export class Game {
     this.handleLevel2Click = () => this.selectLevel(1);
     this.handleLevel3Click = () => this.selectLevel(2);
     this.handleLevel4Click = () => this.selectLevel(3);
+    this.handleLevel5Click = () => this.selectLevel(4);
     this.handleLevelNextClick = () => {
       const nextIdx = (this.levelState.levelIndex + 1) % LEVELS.length;
       this.selectLevel(nextIdx);
@@ -216,6 +218,7 @@ export class Game {
     this.level2Btn?.addEventListener("click", this.handleLevel2Click);
     this.level3Btn?.addEventListener("click", this.handleLevel3Click);
     this.level4Btn?.addEventListener("click", this.handleLevel4Click);
+    this.level5Btn?.addEventListener("click", this.handleLevel5Click);
     this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.addEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
@@ -462,6 +465,7 @@ export class Game {
     this.level2Btn?.classList.toggle("is-active", this.levelState.levelIndex === 1);
     this.level3Btn?.classList.toggle("is-active", this.levelState.levelIndex === 2);
     this.level4Btn?.classList.toggle("is-active", this.levelState.levelIndex === 3);
+    this.level5Btn?.classList.toggle("is-active", this.levelState.levelIndex === 4);
     if (this.levelNextBtn) {
       const nextNum = ((this.levelState.levelIndex + 1) % LEVELS.length) + 1;
       this.levelNextBtn.textContent =
@@ -502,6 +506,7 @@ export class Game {
     this.level2Btn?.removeEventListener("click", this.handleLevel2Click);
     this.level3Btn?.removeEventListener("click", this.handleLevel3Click);
     this.level4Btn?.removeEventListener("click", this.handleLevel4Click);
+    this.level5Btn?.removeEventListener("click", this.handleLevel5Click);
     this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.removeEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);

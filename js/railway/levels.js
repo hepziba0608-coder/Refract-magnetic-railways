@@ -166,6 +166,82 @@ export const LEVELS = [
       if (splitters[0]) splitters[0].selectedIndex = 1;
     },
   },
+  {
+    id: 5,
+    badge: "LEVEL 05",
+    title: "Grand Refractive Convergence",
+    tip: "Final Challenge: PRISM-01->Outer (+), PRISM-02->South, PRISM-03->Relay, then flip (-) & J-04->Cross-Bridge!",
+    activeSplitterCount: 3,
+    startSegmentId: "top-straight",
+    startT: 0.05,
+    obstacles: [
+      {
+        id: "obs-l5-east-gate",
+        type: "polarity-gate",
+        requiredPolarity: "+",
+        x: 960,
+        y: 300,
+        radius: 26,
+        cooldown: 0,
+      },
+      {
+        id: "obs-l5-west-block",
+        type: "barrier",
+        x: 180,
+        y: 330,
+        radius: 26,
+        cooldown: 0,
+      },
+      {
+        id: "obs-l5-bridge-gate",
+        type: "polarity-gate",
+        requiredPolarity: "-",
+        x: 545,
+        y: 380,
+        radius: 26,
+        cooldown: 0,
+      },
+    ],
+    destinations: [
+      {
+        name: "PRISM REFINERY",
+        x: 960,
+        y: 380,
+        radius: 34,
+      },
+      {
+        name: "CENTRAL RELAY BAY",
+        x: 340,
+        y: 380,
+        radius: 32,
+      },
+      {
+        name: "CROSS-BRIDGE HUB",
+        x: 460,
+        y: 380,
+        radius: 30,
+      },
+    ],
+    setup({ network, magneticFields, splitters }) {
+      const j1 = network.byId.get("junction-north");
+      const j2 = network.byId.get("junction-south");
+      const j3 = network.byId.get("junction-west");
+      const j4 = network.byId.get("junction-center");
+      if (j1) j1.polarity = "+";
+      if (j2) j2.polarity = "-";
+      if (j3) j3.polarity = "-";
+      if (j4) j4.polarity = "-";
+
+      const m2 = magneticFields.find((f) => f.label === "M-02");
+      const m3 = magneticFields.find((f) => f.label === "M-03");
+      if (m2) m2.polarity = "-";
+      if (m3) m3.polarity = "-";
+
+      if (splitters[0]) splitters[0].selectedIndex = 1; // Central (wrong for step 1)
+      if (splitters[1]) splitters[1].selectedIndex = 2; // East Rev (wrong for step 2)
+      if (splitters[2]) splitters[2].selectedIndex = 0; // West Main (hits barrier)
+    },
+  },
 ];
 
 export function createLevelManagerState() {
