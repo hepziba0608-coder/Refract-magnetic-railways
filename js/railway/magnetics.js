@@ -1,7 +1,9 @@
+import { getInteractionType, getPolarityColor } from "./polarity.js";
+
 /**
  * Magnetic Influence System
  * Defines magnetic field emitters around key railway components, visualizes
- * their field rings & directional flux, and applies polarity influence to cargo.
+ * their field rings & directional flux, and applies + / - polarity interactions.
  */
 
 export function createMagneticFields() {
@@ -12,7 +14,7 @@ export function createMagneticFields() {
       x: 960,
       y: 380,
       radius: 96,
-      polarity: "N",
+      polarity: "+", // "+", "-", "OFF"
       linkedJunctionId: null,
       pulse: 0,
     },
@@ -22,7 +24,7 @@ export function createMagneticFields() {
       x: 660,
       y: 580,
       radius: 92,
-      polarity: "N",
+      polarity: "+",
       linkedJunctionId: "junction-south",
       pulse: 0,
     },
@@ -32,7 +34,7 @@ export function createMagneticFields() {
       x: 180,
       y: 380,
       radius: 96,
-      polarity: "S",
+      polarity: "-",
       linkedJunctionId: null,
       pulse: 0,
     },
@@ -40,21 +42,15 @@ export function createMagneticFields() {
 }
 
 export function cycleFieldPolarity(field) {
-  const order = ["N", "S", "OFF"];
+  const order = ["+", "-", "OFF"];
   const idx = order.indexOf(field.polarity);
   field.polarity = order[(idx + 1) % order.length];
   field.pulse = 1;
   return field.polarity;
 }
 
-export function getPolarityColor(polarity) {
-  if (polarity === "N") return "#22d3ee";
-  if (polarity === "S") return "#f43f5e";
-  return "#64748b";
-}
-
 export function applyMagneticInfluence(fields, shuttle, network, dt) {
-  let activeField = null;
+  let activeInfo = null;
 
   for (const field of fields) {
     if (field.pulse > 0) {
@@ -65,28 +61,32 @@ export function applyMagneticInfluence(fields, shuttle, network, dt) {
 
     const dist = Math.hypot(shuttle.position.x - field.x, shuttle.position.y - field.y);
     if (dist <= field.radius) {
-      activeField = field;
+      const interaction = getInteractionType(shuttle.polarity, field.polarity);
+      activeInfo = { field, interaction };
 
-      // Sync linked junction branch with magnetic polarity
       if (field.linkedJunctionId) {
         const junction = network.byId.get(field.linkedJunctionId);
         if (junction) {
-          junction.activeBranch = field.polarity === "N" ? 0 : 1;
+          junction.activeBranch = interaction === "ATTRACT" ? 0 : 1;
         }
       }
 
-      // Trigger direction change once per entry into this field
       if (shuttle.lastFieldId !== field.id) {
         shuttle.lastFieldId = field.id;
         field.pulse = 1;
-        shuttle.setDirection(field.polarity === "N" ? 1 : -1);
+        if (interaction === "REPEL") {
+          shuttle.reverseDirection();
+          shuttle.setSpeedMultiplier(0.85);
+        } else {
+          shuttle.setSpeedMultiplier(1.12);
+        }
       }
     } else if (shuttle.lastFieldId === field.id && dist > field.radius + 18) {
       shuttle.lastFieldId = null;
     }
   }
 
-  return activeField;
+  return activeInfo;
 }
 
 export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFieldId) {
@@ -97,7 +97,6 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
 
     ctx.save();
 
-    // Outer magnetic influence zone
     if (!isOff) {
       const grad = ctx.createRadialGradient(
         field.x,
@@ -107,19 +106,23 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
         field.y,
         field.radius
       );
-      grad.addColorStop(0, field.polarity === "N" ? "rgba(34, 211, 238, 0.16)" : "rgba(244, 63, 94, 0.16)");
+      grad.addColorStop(
+        0,
+        field.polarity === "+" ? "rgba(34, 211, 238, 0.16)" : "rgba(244, 63, 94, 0.16)"
+      );
       grad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(field.x, field.y, field.radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Animated concentric flux rings
+      // Animated concentric rings (inward for +, outward for -)
       for (let r = 0; r < 2; r += 1) {
-        const phase = (pulsePhase * 0.45 + r * 0.5) % 1;
+        const raw = (pulsePhase * 0.45 + r * 0.5) % 1;
+        const phase = field.polarity === "+" ? 1 - raw : raw;
         const ringRadius = 24 + phase * (field.radius - 24);
         ctx.strokeStyle = color;
-        ctx.globalAlpha = (1 - phase) * 0.45;
+        ctx.globalAlpha = (1 - raw) * 0.45;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
@@ -130,7 +133,6 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
       ctx.globalAlpha = 1;
     }
 
-    // Trigger shockwave pulse
     if (field.pulse > 0) {
       ctx.strokeStyle = color;
       ctx.globalAlpha = field.pulse * 0.8;
@@ -141,7 +143,6 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
       ctx.globalAlpha = 1;
     }
 
-    // Field boundary ring
     ctx.strokeStyle = isHovered ? "#facc15" : color;
     ctx.globalAlpha = isOff ? 0.3 : isHovered ? 0.9 : 0.42;
     ctx.lineWidth = isHovered ? 2.2 : 1.4;
@@ -150,7 +151,6 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Emitter coil node badge (offset slightly so it doesn't obscure junction center)
     const badgeX = field.linkedJunctionId ? field.x - 44 : field.x + 36;
     const badgeY = field.linkedJunctionId ? field.y + 34 : field.y;
 
@@ -158,12 +158,12 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
     ctx.strokeStyle = isHovered ? "#facc15" : color;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(badgeX - 24, badgeY - 12, 48, 24, 6);
+    ctx.roundRect(badgeX - 26, badgeY - 12, 52, 24, 6);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = color;
-    ctx.font = "700 10.5px 'JetBrains Mono', Consolas, monospace";
+    ctx.font = "700 11px 'JetBrains Mono', Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(`${field.label}:${field.polarity}`, badgeX, badgeY);
@@ -171,16 +171,16 @@ export function drawMagneticFields(ctx, fields, shuttle, pulsePhase, hoveredFiel
     ctx.restore();
   });
 
-  // Active magnetic tether between field emitter and cargo shuttle
   if (shuttle.lastFieldId) {
     const active = fields.find((f) => f.id === shuttle.lastFieldId && f.polarity !== "OFF");
     if (active) {
-      const color = getPolarityColor(active.polarity);
+      const interaction = getInteractionType(shuttle.polarity, active.polarity);
+      const tetherColor = interaction === "ATTRACT" ? "#34d399" : "#fb7185";
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = tetherColor;
+      ctx.lineWidth = 2.4;
       ctx.setLineDash([5, 5]);
-      ctx.lineDashOffset = -pulsePhase * 18;
+      ctx.lineDashOffset = interaction === "ATTRACT" ? -pulsePhase * 22 : pulsePhase * 22;
       ctx.beginPath();
       ctx.moveTo(active.x, active.y);
       ctx.lineTo(shuttle.position.x, shuttle.position.y);

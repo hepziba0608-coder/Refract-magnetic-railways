@@ -18,6 +18,7 @@ export const STATIONS = [
     width: 220,
     height: 54,
     accent: "#22d3ee",
+    polarity: "+",
     platformSide: "bottom",
   },
   {
@@ -29,6 +30,7 @@ export const STATIONS = [
     width: 162,
     height: 110,
     accent: "#f43f5e",
+    polarity: "-",
     platformSide: "left",
   },
   {
@@ -40,6 +42,7 @@ export const STATIONS = [
     width: 240,
     height: 54,
     accent: "#818cf8",
+    polarity: "+",
     platformSide: "top",
   },
 ];

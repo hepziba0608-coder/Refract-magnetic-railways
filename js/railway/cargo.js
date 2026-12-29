@@ -26,6 +26,7 @@ export class CargoShuttle {
     this.currentSpeed = 0; // signed speed along track
     this.direction = 1; // 1 = forward, -1 = reverse
     this.isPaused = false;
+    this.polarity = "+";
     this.animPhase = 0;
     this.lastFieldId = null;
     this.lastSplitterId = null;
@@ -60,7 +61,12 @@ export class CargoShuttle {
   }
 
   setSpeedMultiplier(multiplier) {
-    this.speedMultiplier = Math.max(0.35, Math.min(1.2, multiplier));
+    this.speedMultiplier = Math.max(0.35, Math.min(1.25, multiplier));
+  }
+
+  togglePolarity() {
+    this.polarity = this.polarity === "+" ? "-" : "+";
+    return this.polarity;
   }
 
   syncPosition() {
@@ -186,26 +192,34 @@ export class CargoShuttle {
       ctx.fill();
     }
 
+    const polarityColor = this.polarity === "+" ? "#22d3ee" : "#f43f5e";
+
     // Magnetic underglow
-    ctx.shadowColor = this.direction >= 0 ? "#22d3ee" : "#f43f5e";
+    ctx.shadowColor = polarityColor;
     ctx.shadowBlur = 14 + speedRatio * 8;
 
     // Cargo carriage body
     ctx.fillStyle = "#0f172a";
-    ctx.strokeStyle = this.direction >= 0 ? "#22d3ee" : "#f43f5e";
+    ctx.strokeStyle = polarityColor;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-20, -10, 40, 20, 6);
     ctx.fill();
     ctx.stroke();
 
-    // Pulsing cargo core cell
+    // Pulsing cargo core cell with polarity sign
     ctx.shadowBlur = 0;
-    const corePulse = 0.72 + Math.sin(this.animPhase * 1.4) * 0.25;
-    ctx.fillStyle = this.direction >= 0 ? "#f43f5e" : "#22d3ee";
+    const corePulse = 0.78 + Math.sin(this.animPhase * 1.4) * 0.2;
+    ctx.fillStyle = polarityColor;
     ctx.globalAlpha = corePulse;
-    ctx.fillRect(-9, -4.5, 16, 9);
+    ctx.fillRect(-10, -6, 18, 12);
     ctx.globalAlpha = 1;
+
+    ctx.fillStyle = "#070b14";
+    ctx.font = "800 11px 'JetBrains Mono', Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.polarity, -1, 0.5);
 
     // Thruster flare at rear
     if (speedRatio > 0.1) {

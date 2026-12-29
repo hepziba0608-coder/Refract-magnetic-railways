@@ -29,6 +29,7 @@ refract-magnetic-railways/
 │       ├── trackData.js    # Connected straight, curved, and junction track graph
 │       ├── environment.js  # Background elements, surroundings, tracks, and stations renderer
 │       ├── magnetics.js    # Magnetic field emitters, polarity influence, and flux tethers
+│       ├── polarity.js     # Positive/negative polarity indicators & component interactions
 │       ├── splitter.js     # Magnetic refraction splitter & weaker directional route selection
 │       └── cargo.js        # Magnetic cargo shuttle traversal along connected tracks
 └── assets/
@@ -60,4 +61,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 05 — Cargo Movement**: Smooth bidirectional cargo movement along connected tracks with acceleration/braking, movement controls (keyboard & HUD), direction handling, and wake/levitation animations.
 - [x] **Phase 06 — Magnetic Influence**: Interactive magnetic field emitters (`M-01`–`M-04`) with `N`/`S`/`OFF` polarity, concentric field & flux tether rendering, and direction/junction control.
 - [x] **Phase 07 — Magnetic Splitting**: Refractive prism splitter dividing one strong magnetic influence into three weaker directional beams (`Outer 40%`, `Central 35%`, `Refract Rev 25%`) with route selection.
-- [ ] **Phase 08 — Missions & Delivery Scoring** (Upcoming)
+- [x] **Phase 08 — Polarity System**: Positive (`+`) and negative (`-`) polarity across stations, coils, and cargo with polarity indicators and directional attract/repel interactions.
+- [ ] **Phase 09 — Missions & Delivery Scoring** (Upcoming)
