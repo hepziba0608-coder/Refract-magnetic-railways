@@ -1,7 +1,16 @@
 export const GAME_CONFIG = {
   title: "Refract: Magnetic Railways",
-  version: "0.1.0",
+  version: "0.2.0",
   gridSize: 48,
+  storageKeys: {
+    settings: "refract_magnetic_railways_settings",
+  },
+  defaultSettings: {
+    volume: 75,
+    sfx: true,
+    showGrid: true,
+    quality: "high",
+  },
   colors: {
     background: "#070b14",
     gridLine: "rgba(34, 211, 238, 0.08)",

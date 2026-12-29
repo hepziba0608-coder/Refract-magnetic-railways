@@ -1,14 +1,19 @@
 import { GAME_CONFIG } from "./config.js";
 
 export class Game {
-  constructor(canvas) {
+  constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.isRunning = false;
     this.animationFrameId = null;
     this.pulsePhase = 0;
+    this.showGrid = options.showGrid ?? true;
 
     this.handleResize = this.resize.bind(this);
+  }
+
+  setShowGrid(visible) {
+    this.showGrid = Boolean(visible);
   }
 
   init() {
@@ -54,26 +59,25 @@ export class Game {
     const width = window.innerWidth;
     const height = window.innerHeight;
 
-    // Clear background
     ctx.fillStyle = GAME_CONFIG.colors.background;
     ctx.fillRect(0, 0, width, height);
 
-    // Draw base magnetic grid
-    const step = GAME_CONFIG.gridSize;
-    ctx.strokeStyle = GAME_CONFIG.colors.gridLine;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 0; x <= width; x += step) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
+    if (this.showGrid) {
+      const step = GAME_CONFIG.gridSize;
+      ctx.strokeStyle = GAME_CONFIG.colors.gridLine;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+      }
+      for (let y = 0; y <= height; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+      ctx.stroke();
     }
-    for (let y = 0; y <= height; y += step) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-    }
-    ctx.stroke();
 
-    // Draw subtle center prism indicator (Phase 01 placeholder)
     const cx = width / 2;
     const cy = height / 2;
     const radius = 36 + Math.sin(this.pulsePhase) * 4;
@@ -88,7 +92,7 @@ export class Game {
     ctx.fillStyle = GAME_CONFIG.colors.textMuted;
     ctx.font = "13px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText("TRACK GRID INITIALIZED — READY FOR PHASE 02", cx, cy + radius + 32);
+    ctx.fillText("TRACK GRID INITIALIZED — READY FOR PHASE 03", cx, cy + radius + 32);
     ctx.restore();
   }
 }

@@ -48,4 +48,5 @@ Then open `http://localhost:8080` in your browser.
 ## Development Phases
 
 - [x] **Phase 01 — Project Setup**: Folder structure, base HTML/CSS/JS files, README, and initial loading screen.
-- [ ] **Phase 02 — Core Grid & Track Rendering** (Upcoming)
+- [x] **Phase 02 — Main Menu**: Professional main menu with Play, Instructions, Settings, and Exit options, custom typography, animated background, and smooth hover animations.
+- [ ] **Phase 03 — Core Grid & Track Rendering** (Upcoming)
