@@ -20,7 +20,7 @@
     <div class="prism-glow prism-glow--magenta" aria-hidden="true"></div>
 
     <main class="loading-card">
-      <div class="brand-badge">PHASE 18 // SYSTEM INIT</div>
+      <div class="brand-badge">PHASE 19 // SYSTEM INIT</div>
       <h1 class="game-title">
         <span class="title-refract">REFRACT</span>
         <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -62,7 +62,7 @@
 
     <div class="menu-shell">
       <header class="menu-header">
-        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.8.0</div>
+        <div class="menu-kicker">MAGNETIC TRANSIT CONTROL // v1.9.0</div>
         <h1 class="menu-logo">
           <span class="title-refract">REFRACT</span>
           <span class="title-sub">MAGNETIC RAILWAYS</span>
@@ -80,23 +80,30 @@
           <span class="menu-btn__arrow" aria-hidden="true">&rarr;</span>
         </button>
 
-        <button class="menu-btn" data-action="instructions" type="button">
+        <button class="menu-btn" data-action="levels" type="button">
           <span class="menu-btn__rail" aria-hidden="true"></span>
           <span class="menu-btn__index">02</span>
+          <span class="menu-btn__label">Level Select</span>
+          <span class="menu-btn__arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <button class="menu-btn" data-action="instructions" type="button">
+          <span class="menu-btn__rail" aria-hidden="true"></span>
+          <span class="menu-btn__index">03</span>
           <span class="menu-btn__label">Instructions</span>
           <span class="menu-btn__arrow" aria-hidden="true">&rarr;</span>
         </button>
 
         <button class="menu-btn" data-action="settings" type="button">
           <span class="menu-btn__rail" aria-hidden="true"></span>
-          <span class="menu-btn__index">03</span>
+          <span class="menu-btn__index">04</span>
           <span class="menu-btn__label">Settings</span>
           <span class="menu-btn__arrow" aria-hidden="true">&rarr;</span>
         </button>
 
         <button class="menu-btn menu-btn--danger" data-action="exit" type="button">
           <span class="menu-btn__rail" aria-hidden="true"></span>
-          <span class="menu-btn__index">04</span>
+          <span class="menu-btn__index">05</span>
           <span class="menu-btn__label">Exit</span>
           <span class="menu-btn__arrow" aria-hidden="true">&times;</span>
         </button>
@@ -129,25 +136,52 @@
 
         <div class="modal-body instructions-grid">
           <div class="instruction-item">
-            <h3>1. Magnetic Polarity</h3>
-            <p>Toggle track coils between <strong>Cyan (North)</strong> and <strong>Magenta (South)</strong> to attract or repel approaching carriages.</p>
+            <h3>1. Polarity &amp; Junctions</h3>
+            <p>Opposite polarities (<strong>+ / -</strong>) <strong>Attract</strong> onto the Outer Loop. Like polarities <strong>Repel</strong> onto the Central Line.</p>
           </div>
           <div class="instruction-item">
-            <h3>2. Prism Refraction</h3>
-            <p>Rotate prism junctions to split or redirect high-speed rail beams toward matching station terminals.</p>
+            <h3>2. Magnetic Splitting</h3>
+            <p>Click <strong>PRISM</strong> split rays (or press <span class="shortcut-chip">Q</span> <span class="shortcut-chip">W</span> <span class="shortcut-chip">E</span>) to route cargo along weaker refracted paths.</p>
           </div>
           <div class="instruction-item">
-            <h3>3. Synchronized Routing</h3>
-            <p>Prevent collisions at intersections by timing switches before trains enter the magnetic field zone.</p>
+            <h3>3. Barriers &amp; Gates</h3>
+            <p>Avoid red <strong>Overload Blocks</strong> and match your cargo polarity (<span class="shortcut-chip">P</span>) before entering <strong>Polarity Gates</strong>.</p>
           </div>
           <div class="instruction-item">
-            <h3>4. Controls</h3>
-            <p><strong>Click / Tap</strong> junctions to rotate, <strong>Space</strong> to pause simulation, and <strong>Esc</strong> to return to the menu.</p>
+            <h3>4. Quick Controls</h3>
+            <p><span class="shortcut-chip">Space</span> Pause &middot; <span class="shortcut-chip">R</span> Reverse &middot; <span class="shortcut-chip">J</span>/<span class="shortcut-chip">K</span> Switches &middot; <span class="shortcut-chip">1-3</span> Speed &middot; <span class="shortcut-chip">M</span> Audio</p>
           </div>
         </div>
 
         <div class="modal-footer">
           <button class="modal-action-btn" data-close-modal type="button">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Select Modal -->
+    <section
+      id="modal-levels"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="levels-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">SECTOR DISPATCH</span>
+            <h2 id="levels-title" class="modal-title">Select Level</h2>
+          </div>
+          <button class="modal-close" data-close-modal type="button" aria-label="Close level select">
+            &times;
+          </button>
+        </div>
+
+        <div id="level-select-grid" class="modal-body level-select-grid"></div>
+
+        <div class="modal-footer">
+          <button class="modal-secondary-btn" data-close-modal type="button">Back to Menu</button>
         </div>
       </div>
     </section>

@@ -256,7 +256,7 @@ export class Game {
     this.showGrid = Boolean(visible);
   }
 
-  init() {
+  init(startLevelIndex = 0) {
     this.resize();
     window.addEventListener("resize", this.handleResize);
     window.addEventListener("keydown", this.handleKeyDown);
@@ -282,7 +282,7 @@ export class Game {
     this.collisionRestartBtn?.addEventListener("click", this.handleResetLevelClick);
     this.collisionMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
-    this.selectLevel(0);
+    this.selectLevel(startLevelIndex);
   }
 
   resize() {

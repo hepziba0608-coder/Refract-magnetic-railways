@@ -1,6 +1,7 @@
 import { SoundEngine } from "./audio/soundEngine.js";
 import { GAME_CONFIG } from "./config.js";
 import { Game } from "./game.js";
+import { LEVELS } from "./railway/levels.js";
 
 const loadingScreen = document.getElementById("loading-screen");
 const loadingStatus = document.getElementById("loading-status");
@@ -11,6 +12,8 @@ const startBtn = document.getElementById("start-btn");
 const mainMenu = document.getElementById("main-menu");
 const menuButtons = Array.from(document.querySelectorAll(".menu-btn"));
 const modalInstructions = document.getElementById("modal-instructions");
+const modalLevels = document.getElementById("modal-levels");
+const levelSelectGrid = document.getElementById("level-select-grid");
 const modalSettings = document.getElementById("modal-settings");
 const modalExit = document.getElementById("modal-exit");
 const exitMessage = document.getElementById("exit-message");
@@ -103,6 +106,7 @@ function openModal(modal) {
 
 function closeAllModals() {
   modalInstructions.classList.add("hidden");
+  modalLevels.classList.add("hidden");
   modalSettings.classList.add("hidden");
   modalExit.classList.add("hidden");
 }
@@ -110,16 +114,53 @@ function closeAllModals() {
 function hasOpenModal() {
   return (
     !modalInstructions.classList.contains("hidden") ||
+    !modalLevels.classList.contains("hidden") ||
     !modalSettings.classList.contains("hidden") ||
     !modalExit.classList.contains("hidden")
   );
 }
 
-function startGame() {
+function getClearedLevelIds() {
+  try {
+    const raw = localStorage.getItem("refract_magnetic_railways_cleared");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function renderLevelSelectGrid() {
+  if (!levelSelectGrid) return;
+  const cleared = getClearedLevelIds();
+  levelSelectGrid.innerHTML = "";
+
+  LEVELS.forEach((level, idx) => {
+    const isCleared = cleared.has(level.id);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "level-card";
+    card.innerHTML = `
+      <span class="level-card__top">
+        <span class="level-card__num">${level.badge}</span>
+        <span class="level-card__status ${isCleared ? "is-cleared" : ""}">${isCleared ? "✓ CLEARED" : "READY"}</span>
+      </span>
+      <span class="level-card__title">${level.title}</span>
+      <span class="level-card__desc">${level.tip}</span>
+    `;
+    card.addEventListener("click", () => {
+      soundEngine.playMenuClick();
+      startGame(idx);
+    });
+    levelSelectGrid.appendChild(card);
+  });
+}
+
+function startGame(levelIndex = 0) {
   closeAllModals();
   hideMainMenu();
   gameContainer.classList.remove("hidden");
-  game.init();
+  game.init(levelIndex);
   game.start();
 }
 
@@ -142,7 +183,11 @@ menuButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     soundEngine.playMenuClick();
     const action = btn.dataset.action;
-    if (action === "play") startGame();
+    if (action === "play") startGame(0);
+    if (action === "levels") {
+      renderLevelSelectGrid();
+      openModal(modalLevels);
+    }
     if (action === "instructions") openModal(modalInstructions);
     if (action === "settings") openModal(modalSettings);
     if (action === "exit") {
@@ -157,7 +202,7 @@ document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", closeAllModals);
 });
 
-[modalInstructions, modalSettings, modalExit].forEach((backdrop) => {
+[modalInstructions, modalLevels, modalSettings, modalExit].forEach((backdrop) => {
   backdrop.addEventListener("click", (event) => {
     if (event.target === backdrop) closeAllModals();
   });
