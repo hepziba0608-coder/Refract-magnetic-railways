@@ -2,7 +2,6 @@ import {
   PYLONS,
   SIGNALS,
   STATIONS,
-  TRACK_SEGMENTS,
   WORLD_HEIGHT,
   WORLD_WIDTH,
   evaluateSegment,
@@ -21,14 +20,13 @@ function traceSegmentPath(ctx, segment) {
   if (segment.type === "straight") {
     ctx.moveTo(segment.p0.x, segment.p0.y);
     ctx.lineTo(segment.p1.x, segment.p1.y);
-  } else {
+  } else if (segment.type === "curve") {
     ctx.moveTo(segment.p0.x, segment.p0.y);
     ctx.quadraticCurveTo(segment.cp.x, segment.cp.y, segment.p1.x, segment.p1.y);
   }
 }
 
 export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
-  // Deep sector radial backdrop
   const radial = ctx.createRadialGradient(
     WORLD_WIDTH * 0.5,
     WORLD_HEIGHT * 0.48,
@@ -43,7 +41,6 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
   ctx.fillStyle = radial;
   ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-  // Subtle alignment grid
   if (showGrid) {
     ctx.strokeStyle = "rgba(34, 211, 238, 0.055)";
     ctx.lineWidth = 1;
@@ -59,7 +56,6 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
     ctx.stroke();
   }
 
-  // Distant industrial skyline silhouettes & prism zones
   ctx.save();
   ctx.fillStyle = "rgba(15, 23, 42, 0.6)";
   ctx.beginPath();
@@ -69,7 +65,6 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Central prism plaza emblem
   const cx = 435;
   const cy = 380;
   ctx.strokeStyle = "rgba(129, 140, 248, 0.16)";
@@ -81,7 +76,6 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
   ctx.stroke();
   ctx.restore();
 
-  // Underground energy conduits
   ctx.save();
   ctx.strokeStyle = "rgba(129, 140, 248, 0.13)";
   ctx.lineWidth = 2;
@@ -94,7 +88,6 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
   ctx.stroke();
   ctx.restore();
 
-  // Floating magnetic light motes
   AMBIENT_MOTES.forEach((mote, i) => {
     const alpha = 0.2 + (Math.sin(pulsePhase * mote.speed + mote.phase) + 1) * 0.22;
     ctx.fillStyle = i % 2 === 0 ? `rgba(34, 211, 238, ${alpha})` : `rgba(244, 63, 94, ${alpha})`;
@@ -103,14 +96,12 @@ export function drawBackgroundElements(ctx, pulsePhase, showGrid) {
     ctx.fill();
   });
 
-  // Sector boundary frame
   ctx.strokeStyle = "rgba(34, 211, 238, 0.16)";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(42, 42, WORLD_WIDTH - 84, WORLD_HEIGHT - 84);
 }
 
 export function drawSurroundings(ctx, pulsePhase) {
-  // Magnetic Field Pylons
   PYLONS.forEach((pylon, idx) => {
     const glow = 0.5 + Math.sin(pulsePhase * 1.6 + idx) * 0.35;
     ctx.save();
@@ -129,7 +120,6 @@ export function drawSurroundings(ctx, pulsePhase) {
     ctx.restore();
   });
 
-  // Trackside Signal Beacons
   SIGNALS.forEach((signal, idx) => {
     const blink = 0.45 + Math.sin(pulsePhase * 2.1 + idx * 1.3) * 0.4;
     ctx.save();
@@ -150,29 +140,29 @@ export function drawSurroundings(ctx, pulsePhase) {
   });
 }
 
-export function drawTracks(ctx, pulsePhase) {
-  // 1. Ballast / magnetic bed
+export function drawTracks(ctx, network, pulsePhase) {
+  const trackSegments = network.segments.filter((s) => s.type !== "junction");
+
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(15, 23, 42, 0.96)";
   ctx.lineWidth = 28;
   ctx.beginPath();
-  TRACK_SEGMENTS.forEach((seg) => traceSegmentPath(ctx, seg));
+  trackSegments.forEach((seg) => traceSegmentPath(ctx, seg));
   ctx.stroke();
 
   ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
   ctx.lineWidth = 31;
   ctx.beginPath();
-  TRACK_SEGMENTS.forEach((seg) => traceSegmentPath(ctx, seg));
+  trackSegments.forEach((seg) => traceSegmentPath(ctx, seg));
   ctx.stroke();
   ctx.restore();
 
-  // 2. Sleepers / ties
   ctx.save();
   ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
   ctx.lineWidth = 3;
-  TRACK_SEGMENTS.forEach((seg) => {
+  trackSegments.forEach((seg) => {
     const length = getSegmentLength(seg);
     const count = Math.max(2, Math.floor(length / 22));
     for (let i = 0; i <= count; i += 1) {
@@ -187,26 +177,24 @@ export function drawTracks(ctx, pulsePhase) {
   });
   ctx.restore();
 
-  // 3. Dual metallic rail shoulders
   ctx.save();
   ctx.lineCap = "round";
   ctx.strokeStyle = "#475569";
   ctx.lineWidth = 14;
   ctx.beginPath();
-  TRACK_SEGMENTS.forEach((seg) => traceSegmentPath(ctx, seg));
+  trackSegments.forEach((seg) => traceSegmentPath(ctx, seg));
   ctx.stroke();
 
   ctx.strokeStyle = "#0b1120";
   ctx.lineWidth = 9;
   ctx.beginPath();
-  TRACK_SEGMENTS.forEach((seg) => traceSegmentPath(ctx, seg));
+  trackSegments.forEach((seg) => traceSegmentPath(ctx, seg));
   ctx.stroke();
   ctx.restore();
 
-  // 4. Inner magnetic induction core
   ctx.save();
   ctx.lineCap = "round";
-  TRACK_SEGMENTS.forEach((seg) => {
+  trackSegments.forEach((seg) => {
     ctx.strokeStyle = seg.isAccent
       ? "rgba(244, 63, 94, 0.72)"
       : `rgba(34, 211, 238, ${0.65 + Math.sin(pulsePhase) * 0.15})`;
@@ -221,8 +209,6 @@ export function drawTracks(ctx, pulsePhase) {
 export function drawStations(ctx, pulsePhase) {
   STATIONS.forEach((station) => {
     ctx.save();
-
-    // Station structure body
     ctx.fillStyle = "rgba(13, 21, 38, 0.94)";
     ctx.strokeStyle = station.accent;
     ctx.lineWidth = 1.8;
@@ -231,7 +217,6 @@ export function drawStations(ctx, pulsePhase) {
     ctx.fill();
     ctx.stroke();
 
-    // Docking glow bar
     const pulse = 0.35 + Math.sin(pulsePhase * 1.5) * 0.18;
     ctx.fillStyle = station.accent;
     ctx.globalAlpha = pulse;
@@ -244,7 +229,6 @@ export function drawStations(ctx, pulsePhase) {
     }
     ctx.globalAlpha = 1;
 
-    // Station title & subtitle
     const cx = station.x + station.width / 2;
     const cy = station.y + station.height / 2;
     ctx.fillStyle = "#f1f5f9";
@@ -256,7 +240,69 @@ export function drawStations(ctx, pulsePhase) {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 9.5px 'JetBrains Mono', Consolas, monospace";
     ctx.fillText(station.subtitle, cx, cy + 10);
-
     ctx.restore();
   });
+}
+
+export function drawJunctions(ctx, network, pulsePhase, hoveredJunctionId) {
+  const junctions = network.segments.filter((s) => s.type === "junction");
+
+  junctions.forEach((junction) => {
+    const { x, y } = junction.p0;
+    const isHovered = hoveredJunctionId === junction.id;
+    const active = junction.branches[junction.activeBranch];
+
+    ctx.save();
+
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(active.preview.x, active.preview.y);
+    ctx.stroke();
+
+    const radius = isHovered ? 22 : 19;
+    ctx.fillStyle = "rgba(11, 17, 31, 0.96)";
+    ctx.strokeStyle = isHovered ? "#facc15" : "#22d3ee";
+    ctx.lineWidth = isHovered ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(pulsePhase * 0.4);
+    ctx.fillStyle = junction.activeBranch === 0 ? "#22d3ee" : "#f43f5e";
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(8, 0);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-8, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "700 11px 'JetBrains Mono', Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${junction.label}: ${active.label.toUpperCase()}`, x, y - 28);
+    ctx.restore();
+  });
+
+  // Merge junction indicator at (660, 580)
+  ctx.save();
+  ctx.fillStyle = "rgba(11, 17, 31, 0.95)";
+  ctx.strokeStyle = "#818cf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(660, 580, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 10px 'JetBrains Mono', Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("J-02 MERGE", 660, 556);
+  ctx.restore();
 }

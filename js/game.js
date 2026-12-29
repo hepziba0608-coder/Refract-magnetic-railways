@@ -1,11 +1,13 @@
 import { GAME_CONFIG } from "./config.js";
+import { CargoShuttle } from "./railway/cargo.js";
 import {
   drawBackgroundElements,
+  drawJunctions,
   drawStations,
   drawSurroundings,
   drawTracks,
 } from "./railway/environment.js";
-import { WORLD_HEIGHT, WORLD_WIDTH } from "./railway/trackData.js";
+import { WORLD_HEIGHT, WORLD_WIDTH, createTrackNetwork } from "./railway/trackData.js";
 
 export class Game {
   constructor(canvas, options = {}) {
@@ -16,9 +18,15 @@ export class Game {
     this.pulsePhase = 0;
     this.lastTime = 0;
     this.showGrid = options.showGrid ?? true;
+
+    this.network = createTrackNetwork();
+    this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
+    this.hoveredJunctionId = null;
     this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
 
     this.handleResize = this.resize.bind(this);
+    this.handlePointerMove = this.onPointerMove.bind(this);
+    this.handlePointerClick = this.onPointerClick.bind(this);
   }
 
   setShowGrid(visible) {
@@ -28,6 +36,8 @@ export class Game {
   init() {
     this.resize();
     window.addEventListener("resize", this.handleResize);
+    this.canvas.addEventListener("mousemove", this.handlePointerMove);
+    this.canvas.addEventListener("click", this.handlePointerClick);
   }
 
   resize() {
@@ -47,6 +57,37 @@ export class Game {
     };
   }
 
+  screenToWorld(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const { scale, offsetX, offsetY } = this.viewTransform;
+    return {
+      x: (clientX - rect.left - offsetX) / scale,
+      y: (clientY - rect.top - offsetY) / scale,
+    };
+  }
+
+  findJunctionAt(worldX, worldY) {
+    return this.network.segments.find((seg) => {
+      if (seg.type !== "junction") return false;
+      return Math.hypot(worldX - seg.p0.x, worldY - seg.p0.y) <= 28;
+    });
+  }
+
+  onPointerMove(event) {
+    const world = this.screenToWorld(event.clientX, event.clientY);
+    const hit = this.findJunctionAt(world.x, world.y);
+    this.hoveredJunctionId = hit ? hit.id : null;
+    this.canvas.style.cursor = hit ? "pointer" : "default";
+  }
+
+  onPointerClick(event) {
+    const world = this.screenToWorld(event.clientX, event.clientY);
+    const hit = this.findJunctionAt(world.x, world.y);
+    if (hit) {
+      hit.activeBranch = (hit.activeBranch + 1) % hit.branches.length;
+    }
+  }
+
   start() {
     if (this.isRunning) return;
     this.isRunning = true;
@@ -60,7 +101,10 @@ export class Game {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+    this.canvas.style.cursor = "default";
     window.removeEventListener("resize", this.handleResize);
+    this.canvas.removeEventListener("mousemove", this.handlePointerMove);
+    this.canvas.removeEventListener("click", this.handlePointerClick);
   }
 
   loop(now) {
@@ -75,6 +119,7 @@ export class Game {
 
   update(dt) {
     this.pulsePhase += dt * 2;
+    this.shuttle.update(dt);
   }
 
   render() {
@@ -92,8 +137,10 @@ export class Game {
 
     drawBackgroundElements(ctx, this.pulsePhase, this.showGrid);
     drawSurroundings(ctx, this.pulsePhase);
-    drawTracks(ctx, this.pulsePhase);
+    drawTracks(ctx, this.network, this.pulsePhase);
     drawStations(ctx, this.pulsePhase);
+    drawJunctions(ctx, this.network, this.pulsePhase, this.hoveredJunctionId);
+    this.shuttle.render(ctx);
 
     ctx.restore();
   }
