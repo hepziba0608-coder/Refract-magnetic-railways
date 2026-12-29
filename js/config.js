@@ -1,6 +1,6 @@
 export const GAME_CONFIG = {
   title: "Refract: Magnetic Railways",
-  version: "0.9.0",
+  version: "1.0.0",
   gridSize: 48,
   storageKeys: {
     settings: "refract_magnetic_railways_settings",

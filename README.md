@@ -32,6 +32,7 @@ refract-magnetic-railways/
 │       ├── magnetics.js    # Magnetic field emitters, polarity influence, and flux tethers
 │       ├── polarity.js     # Positive/negative polarity indicators & component interactions
 │       ├── splitter.js     # Magnetic refraction splitter & weaker directional route selection
+│       ├── switching.js    # Interactive switch levers, route highlighting & change feedback
 │       └── cargo.js        # Magnetic cargo shuttle traversal along connected tracks
 └── assets/
     ├── audio/          # Sound effects and ambient tracks
@@ -64,4 +65,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 07 — Magnetic Splitting**: Refractive prism splitter dividing one strong magnetic influence into three weaker directional beams (`Outer 40%`, `Central 35%`, `Refract Rev 25%`) with route selection.
 - [x] **Phase 08 — Polarity System**: Positive (`+`) and negative (`-`) polarity across stations, coils, and cargo with polarity indicators and directional attract/repel interactions.
 - [x] **Phase 09 — Magnetic Junctions**: Interactive magnetic junctions (`J-01`, `J-02`) whose railway branch routing dynamically depends on active magnetic polarity (`ATTRACT → Outer Loop`, `REPEL → Central Line`).
-- [ ] **Phase 10 — Missions & Delivery Scoring** (Upcoming)
+- [x] **Phase 10 — Railway Switching**: Interactive switch levers at junctions, HUD switch controls (`J`/`K`), full-branch route highlighting, and floating route-change feedback.
+- [ ] **Phase 11 — Missions & Delivery Scoring** (Upcoming)
