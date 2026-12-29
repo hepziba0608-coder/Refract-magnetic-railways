@@ -12,9 +12,11 @@ import {
   updateMagneticJunctions,
 } from "./railway/junctions.js";
 import {
+  LEVELS,
   createLevelManagerState,
   drawLevelDestination,
   getActiveLevel,
+  getCurrentDestination,
   resetActiveLevel,
   updateActiveLevel,
 } from "./railway/levels.js";
@@ -31,9 +33,9 @@ import {
 } from "./railway/polarity.js";
 import {
   applyMagneticSplitting,
-  createMagneticSplitter,
+  createMagneticSplitters,
   cycleSplitRoute,
-  drawMagneticSplitter,
+  drawMagneticSplitters,
   selectSplitRoute,
 } from "./railway/splitter.js";
 import {
@@ -60,7 +62,7 @@ export class Game {
 
     this.network = createTrackNetwork();
     this.magneticFields = createMagneticFields();
-    this.splitter = createMagneticSplitter();
+    this.splitters = createMagneticSplitters();
     this.switchState = createSwitchState();
     this.levelState = createLevelManagerState();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 165);
@@ -68,7 +70,7 @@ export class Game {
     this.hoveredSwitchId = null;
     this.hoveredFieldId = null;
     this.hoveredStationId = null;
-    this.hoveredSplitIndex = -1;
+    this.hoveredSplitHit = null;
     this.activeFieldInfo = null;
     this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
 
@@ -86,6 +88,7 @@ export class Game {
     this.resetLevelBtn = document.getElementById("ctrl-reset-level");
     this.level1Btn = document.getElementById("ctrl-level-1");
     this.level2Btn = document.getElementById("ctrl-level-2");
+    this.level3Btn = document.getElementById("ctrl-level-3");
     this.levelBadge = document.getElementById("level-badge");
     this.levelTip = document.getElementById("level-tip");
     this.hudLevelSubtitle = document.getElementById("hud-level-subtitle");
@@ -114,7 +117,7 @@ export class Game {
       this.syncControlsUI();
     };
     this.handleSplitClick = () => {
-      cycleSplitRoute(this.splitter);
+      cycleSplitRoute(this.splitters[0]);
       this.syncControlsUI();
     };
     this.handlePolarityClick = () => {
@@ -138,6 +141,7 @@ export class Game {
         this.levelState,
         this.network,
         this.magneticFields,
+        this.splitters,
         this.switchState,
         this.shuttle
       );
@@ -145,8 +149,9 @@ export class Game {
     };
     this.handleLevel1Click = () => this.selectLevel(0);
     this.handleLevel2Click = () => this.selectLevel(1);
+    this.handleLevel3Click = () => this.selectLevel(2);
     this.handleLevelNextClick = () => {
-      const nextIdx = (this.levelState.levelIndex + 1) % 2;
+      const nextIdx = (this.levelState.levelIndex + 1) % LEVELS.length;
       this.selectLevel(nextIdx);
     };
     this.handleLevelMenuClick = () => {
@@ -165,6 +170,11 @@ export class Game {
     });
   }
 
+  getActiveSplitters() {
+    const level = getActiveLevel(this.levelState);
+    return this.splitters.slice(0, level.activeSplitterCount || 1);
+  }
+
   selectLevel(index) {
     this.levelState.levelIndex = index;
     this.levelCompleteModal?.classList.add("hidden");
@@ -172,6 +182,7 @@ export class Game {
       this.levelState,
       this.network,
       this.magneticFields,
+      this.splitters,
       this.switchState,
       this.shuttle
     );
@@ -198,6 +209,7 @@ export class Game {
     this.resetLevelBtn?.addEventListener("click", this.handleResetLevelClick);
     this.level1Btn?.addEventListener("click", this.handleLevel1Click);
     this.level2Btn?.addEventListener("click", this.handleLevel2Click);
+    this.level3Btn?.addEventListener("click", this.handleLevel3Click);
     this.levelReplayBtn?.addEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.addEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.addEventListener("click", this.handleLevelMenuClick);
@@ -232,9 +244,14 @@ export class Game {
   }
 
   findSplitRouteAt(worldX, worldY) {
-    return this.splitter.routes.findIndex(
-      (route) => Math.abs(worldX - route.badge.x) <= 44 && Math.abs(worldY - route.badge.y) <= 15
-    );
+    const active = this.getActiveSplitters();
+    for (let sIdx = 0; sIdx < active.length; sIdx += 1) {
+      const rIdx = active[sIdx].routes.findIndex(
+        (route) => Math.abs(worldX - route.badge.x) <= 44 && Math.abs(worldY - route.badge.y) <= 15
+      );
+      if (rIdx !== -1) return { splitterIndex: sIdx, routeIndex: rIdx };
+    }
+    return null;
   }
 
   findSwitchAt(worldX, worldY) {
@@ -270,33 +287,36 @@ export class Game {
 
   onPointerMove(event) {
     const world = this.screenToWorld(event.clientX, event.clientY);
-    const splitIdx = this.findSplitRouteAt(world.x, world.y);
-    const switchHit = splitIdx === -1 ? this.findSwitchAt(world.x, world.y) : null;
+    const splitHit = this.findSplitRouteAt(world.x, world.y);
+    const switchHit = !splitHit ? this.findSwitchAt(world.x, world.y) : null;
     const fieldHit =
-      splitIdx === -1 && !switchHit && this.showFields ? this.findFieldAt(world.x, world.y) : null;
+      !splitHit && !switchHit && this.showFields ? this.findFieldAt(world.x, world.y) : null;
     const stationHit =
-      splitIdx === -1 && !switchHit && !fieldHit
+      !splitHit && !switchHit && !fieldHit
         ? this.findStationPolarityAt(world.x, world.y)
         : null;
     const junctionHit =
-      splitIdx === -1 && !switchHit && !fieldHit && !stationHit
+      !splitHit && !switchHit && !fieldHit && !stationHit
         ? this.findJunctionAt(world.x, world.y)
         : null;
 
-    this.hoveredSplitIndex = splitIdx;
+    this.hoveredSplitHit = splitHit;
     this.hoveredSwitchId = switchHit ? switchHit.id : null;
     this.hoveredFieldId = fieldHit ? fieldHit.id : null;
     this.hoveredStationId = stationHit ? stationHit.id : null;
     this.hoveredJunctionId = junctionHit ? junctionHit.id : null;
     this.canvas.style.cursor =
-      splitIdx !== -1 || switchHit || fieldHit || stationHit || junctionHit ? "pointer" : "default";
+      splitHit || switchHit || fieldHit || stationHit || junctionHit ? "pointer" : "default";
   }
 
   onPointerClick(event) {
     const world = this.screenToWorld(event.clientX, event.clientY);
-    const splitIdx = this.findSplitRouteAt(world.x, world.y);
-    if (splitIdx !== -1) {
-      selectSplitRoute(this.splitter, splitIdx);
+    const splitHit = this.findSplitRouteAt(world.x, world.y);
+    if (splitHit) {
+      const targetSplitter = this.splitters[splitHit.splitterIndex];
+      selectSplitRoute(targetSplitter, splitHit.routeIndex);
+      const j = this.network.byId.get(targetSplitter.junctionId);
+      if (j) j.activeBranch = targetSplitter.routes[splitHit.routeIndex].junctionBranch;
       this.syncControlsUI();
       return;
     }
@@ -343,7 +363,13 @@ export class Game {
       this.showFields = !this.showFields;
       this.syncControlsUI();
     } else if (event.key === "q" || event.key === "Q") {
-      cycleSplitRoute(this.splitter);
+      cycleSplitRoute(this.splitters[0]);
+      this.syncControlsUI();
+    } else if (event.key === "w" || event.key === "W") {
+      if (this.getActiveSplitters().length > 1) cycleSplitRoute(this.splitters[1]);
+      this.syncControlsUI();
+    } else if (event.key === "e" || event.key === "E") {
+      if (this.getActiveSplitters().length > 2) cycleSplitRoute(this.splitters[2]);
       this.syncControlsUI();
     } else if (event.key === "p" || event.key === "P") {
       this.shuttle.togglePolarity();
@@ -411,20 +437,28 @@ export class Game {
         : "CLEAR";
     }
     if (this.hudSplit) {
-      const route = this.splitter.routes[this.splitter.selectedIndex];
+      const route = this.splitters[0].routes[this.splitters[0].selectedIndex];
       this.hudSplit.textContent = `${route.label.toUpperCase()} ${route.strengthPct}%`;
     }
+
     const level = getActiveLevel(this.levelState);
+    const currentDest = getCurrentDestination(this.levelState);
     if (this.levelBadge) this.levelBadge.textContent = level.badge;
     if (this.levelTip) this.levelTip.textContent = level.tip;
     if (this.hudLevelSubtitle) {
-      this.hudLevelSubtitle.textContent = `${level.badge} — ${level.title} (Goal: ${level.destination.name})`;
+      const stepInfo =
+        level.destinations.length > 1
+          ? ` (${this.levelState.destinationIndex + 1}/${level.destinations.length}: ${currentDest.name})`
+          : ` (Goal: ${currentDest.name})`;
+      this.hudLevelSubtitle.textContent = `${level.badge} — ${level.title}${stepInfo}`;
     }
     this.level1Btn?.classList.toggle("is-active", this.levelState.levelIndex === 0);
     this.level2Btn?.classList.toggle("is-active", this.levelState.levelIndex === 1);
+    this.level3Btn?.classList.toggle("is-active", this.levelState.levelIndex === 2);
     if (this.levelNextBtn) {
+      const nextNum = ((this.levelState.levelIndex + 1) % LEVELS.length) + 1;
       this.levelNextBtn.textContent =
-        this.levelState.levelIndex === 0 ? "Next: Level 02" : "Back to Level 01";
+        nextNum === 1 ? "Back to Level 01" : `Next: Level 0${nextNum}`;
     }
     this.speedBtns.forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.speed) === this.shuttle.baseSpeed);
@@ -459,6 +493,7 @@ export class Game {
     this.resetLevelBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.level1Btn?.removeEventListener("click", this.handleLevel1Click);
     this.level2Btn?.removeEventListener("click", this.handleLevel2Click);
+    this.level3Btn?.removeEventListener("click", this.handleLevel3Click);
     this.levelReplayBtn?.removeEventListener("click", this.handleResetLevelClick);
     this.levelNextBtn?.removeEventListener("click", this.handleLevelNextClick);
     this.levelMenuBtn?.removeEventListener("click", this.handleLevelMenuClick);
@@ -479,6 +514,7 @@ export class Game {
     this.pulsePhase += dt * 2;
     const prevDir = this.shuttle.direction;
     const prevField = this.activeFieldInfo?.field?.id ?? null;
+    const prevDestIdx = this.levelState.destinationIndex;
 
     this.activeFieldInfo = applyMagneticInfluence(
       this.magneticFields,
@@ -486,9 +522,9 @@ export class Game {
       this.network,
       dt
     );
-    applyMagneticSplitting(this.splitter, this.shuttle, this.network, dt);
     updateMagneticJunctions(this.network, this.shuttle, dt);
     updateSwitchingFeedback(this.switchState, this.network, dt);
+    applyMagneticSplitting(this.getActiveSplitters(), this.shuttle, this.network, dt);
     this.shuttle.update(dt);
 
     const justCompleted = updateActiveLevel(this.levelState, this.shuttle, dt);
@@ -498,7 +534,8 @@ export class Game {
         this.levelCompleteTitle.textContent = `${level.badge} Complete!`;
       }
       if (this.levelCompleteSummary) {
-        this.levelCompleteSummary.textContent = `Cargo delivered to ${level.destination.name} in ${this.levelState.elapsed.toFixed(1)}s.`;
+        const lastDest = level.destinations[level.destinations.length - 1];
+        this.levelCompleteSummary.textContent = `Cargo delivered to ${lastDest.name} in ${this.levelState.elapsed.toFixed(1)}s.`;
       }
       this.levelCompleteModal?.classList.remove("hidden");
       this.syncControlsUI();
@@ -507,7 +544,11 @@ export class Game {
     if (this.hudSpeed) {
       this.hudSpeed.textContent = String(Math.round(Math.abs(this.shuttle.currentSpeed)));
     }
-    if (prevDir !== this.shuttle.direction || prevField !== (this.activeFieldInfo?.field?.id ?? null)) {
+    if (
+      prevDir !== this.shuttle.direction ||
+      prevField !== (this.activeFieldInfo?.field?.id ?? null) ||
+      prevDestIdx !== this.levelState.destinationIndex
+    ) {
       this.syncControlsUI();
     }
   }
@@ -550,7 +591,7 @@ export class Game {
       this.hoveredJunctionId
     );
     drawSwitchLevers(ctx, this.switchState, this.network, this.hoveredSwitchId);
-    drawMagneticSplitter(ctx, this.splitter, this.pulsePhase, this.hoveredSplitIndex);
+    drawMagneticSplitters(ctx, this.getActiveSplitters(), this.pulsePhase, this.hoveredSplitHit);
     this.shuttle.render(ctx);
 
     ctx.restore();

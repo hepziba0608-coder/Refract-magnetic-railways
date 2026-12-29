@@ -69,4 +69,5 @@ Then open `http://localhost:8080` in your browser.
 - [x] **Phase 10 — Railway Switching**: Interactive switch levers at junctions, HUD switch controls (`J`/`K`), full-branch route highlighting, and floating route-change feedback.
 - [x] **Phase 11 — Level 1**: Beginner-friendly railway puzzle (`First Magnetic Transit`) routing cargo from North Depot to Prism Refinery using basic movement and magnetic direction controls.
 - [x] **Phase 12 — Level 2**: Multi-junction puzzle (`Polarity Cascade`) adding junction `J-03`, the Relay Bay spur, and coordinated magnetic coil (`M-03`) + junction (`J-03`) routing.
-- [ ] **Phase 13 — Audio, Polish & Final Release** (Upcoming)
+- [x] **Phase 13 — Level 3**: Multi-splitter route challenge (`Prism Nexus`) with three active magnetic splitting points (`PRISM-01`, `PRISM-02`, `PRISM-03`) and sequential destinations (`Prism Refinery` → `Central Relay Bay`).
+- [ ] **Phase 14 — Audio, Polish & Final Release** (Upcoming)

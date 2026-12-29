@@ -2,6 +2,7 @@
  * Level Definitions & Progression Manager
  * Level 01: First Magnetic Transit (Beginner puzzle)
  * Level 02: Polarity Cascade (Multi-junction + magnetic coil interaction puzzle)
+ * Level 03: Prism Nexus (Multiple magnetic splitting points & multi-destination route challenge)
  */
 
 export const LEVELS = [
@@ -10,15 +11,18 @@ export const LEVELS = [
     badge: "LEVEL 01",
     title: "First Magnetic Transit",
     tip: "Switch J-01 to Outer Loop (Click J-01 or Press J / P)",
+    activeSplitterCount: 1,
     startSegmentId: "top-straight",
     startT: 0.05,
-    destination: {
-      name: "PRISM REFINERY",
-      x: 960,
-      y: 380,
-      radius: 34,
-    },
-    setup({ network, magneticFields }) {
+    destinations: [
+      {
+        name: "PRISM REFINERY",
+        x: 960,
+        y: 380,
+        radius: 34,
+      },
+    ],
+    setup({ network, magneticFields, splitters }) {
       const j1 = network.byId.get("junction-north");
       const j2 = network.byId.get("junction-south");
       const j3 = network.byId.get("junction-west");
@@ -27,7 +31,9 @@ export const LEVELS = [
       if (j3) j3.polarity = "-";
 
       const m3 = magneticFields.find((f) => f.label === "M-03");
-      if (m3) m3.polarity = "-"; // Attractive for + cargo
+      if (m3) m3.polarity = "-";
+
+      if (splitters[0]) splitters[0].selectedIndex = 1; // Central initially
     },
   },
   {
@@ -35,24 +41,70 @@ export const LEVELS = [
     badge: "LEVEL 02",
     title: "Polarity Cascade",
     tip: "Set M-03 to (-) to pass South Terminal, then switch J-03 to (+) Relay Bay!",
+    activeSplitterCount: 1,
     startSegmentId: "top-straight",
     startT: 0.05,
-    destination: {
-      name: "CENTRAL RELAY BAY",
-      x: 340,
-      y: 380,
-      radius: 32,
-    },
-    setup({ network, magneticFields }) {
+    destinations: [
+      {
+        name: "CENTRAL RELAY BAY",
+        x: 340,
+        y: 380,
+        radius: 32,
+      },
+    ],
+    setup({ network, magneticFields, splitters }) {
       const j1 = network.byId.get("junction-north");
       const j2 = network.byId.get("junction-south");
       const j3 = network.byId.get("junction-west");
-      if (j1) j1.polarity = "+"; // Repels + cargo onto Central Line
+      if (j1) j1.polarity = "+";
       if (j2) j2.polarity = "-";
-      if (j3) j3.polarity = "-"; // Initially attracts + cargo onto West Main (must switch to +!)
+      if (j3) j3.polarity = "-";
 
       const m3 = magneticFields.find((f) => f.label === "M-03");
-      if (m3) m3.polarity = "+"; // Initially repels + cargo (must switch to -!)
+      if (m3) m3.polarity = "+";
+
+      if (splitters[0]) splitters[0].selectedIndex = 1;
+    },
+  },
+  {
+    id: 3,
+    badge: "LEVEL 03",
+    title: "Prism Nexus",
+    tip: "Select split rays: PRISM-01 -> Outer, PRISM-02 -> South Line, PRISM-03 -> Relay Bay!",
+    activeSplitterCount: 3,
+    startSegmentId: "top-straight",
+    startT: 0.05,
+    destinations: [
+      {
+        name: "PRISM REFINERY",
+        x: 960,
+        y: 380,
+        radius: 34,
+      },
+      {
+        name: "CENTRAL RELAY BAY",
+        x: 340,
+        y: 380,
+        radius: 32,
+      },
+    ],
+    setup({ network, magneticFields, splitters }) {
+      const j1 = network.byId.get("junction-north");
+      const j2 = network.byId.get("junction-south");
+      const j3 = network.byId.get("junction-west");
+      if (j1) j1.polarity = "+";
+      if (j2) j2.polarity = "-";
+      if (j3) j3.polarity = "-";
+
+      const m2 = magneticFields.find((f) => f.label === "M-02");
+      const m3 = magneticFields.find((f) => f.label === "M-03");
+      if (m2) m2.polarity = "-"; // Attracts + cargo cleanly through Refinery
+      if (m3) m3.polarity = "-"; // Attracts + cargo past South Terminal
+
+      // Start all 3 splitters on challenging/wrong branches so player must choose suitable routes
+      if (splitters[0]) splitters[0].selectedIndex = 1; // Central (skips Prism Refinery)
+      if (splitters[1]) splitters[1].selectedIndex = 2; // East Rev (bounces back)
+      if (splitters[2]) splitters[2].selectedIndex = 0; // West Main (skips Relay Bay)
     },
   },
 ];
@@ -60,6 +112,7 @@ export const LEVELS = [
 export function createLevelManagerState() {
   return {
     levelIndex: 0,
+    destinationIndex: 0,
     completed: false,
     elapsed: 0,
     pulse: 0,
@@ -70,8 +123,21 @@ export function getActiveLevel(managerState) {
   return LEVELS[managerState.levelIndex] || LEVELS[0];
 }
 
-export function resetActiveLevel(managerState, network, magneticFields, switchState, shuttle) {
+export function getCurrentDestination(managerState) {
   const level = getActiveLevel(managerState);
+  return level.destinations[managerState.destinationIndex] || level.destinations[0];
+}
+
+export function resetActiveLevel(
+  managerState,
+  network,
+  magneticFields,
+  splitters,
+  switchState,
+  shuttle
+) {
+  const level = getActiveLevel(managerState);
+  managerState.destinationIndex = 0;
   managerState.completed = false;
   managerState.elapsed = 0;
   managerState.pulse = 0;
@@ -79,7 +145,7 @@ export function resetActiveLevel(managerState, network, magneticFields, switchSt
   switchState.overrides.clear();
   switchState.notifications.length = 0;
 
-  level.setup({ network, magneticFields });
+  level.setup({ network, magneticFields, splitters });
 
   shuttle.segmentId = level.startSegmentId;
   shuttle.t = level.startT;
@@ -103,15 +169,24 @@ export function updateActiveLevel(managerState, shuttle, dt) {
   }
 
   const level = getActiveLevel(managerState);
+  const target = getCurrentDestination(managerState);
   managerState.elapsed += dt;
-  const { x, y, radius } = level.destination;
-  const dist = Math.hypot(shuttle.position.x - x, shuttle.position.y - y);
 
-  if (dist <= radius) {
-    managerState.completed = true;
+  const dist = Math.hypot(shuttle.position.x - target.x, shuttle.position.y - target.y);
+  if (dist <= target.radius) {
     managerState.pulse = 1;
+    if (managerState.destinationIndex + 1 < level.destinations.length) {
+      managerState.destinationIndex += 1;
+      return false;
+    }
+
+    managerState.completed = true;
     shuttle.setPaused(true);
     return true;
+  }
+
+  if (managerState.pulse > 0) {
+    managerState.pulse = Math.max(0, managerState.pulse - dt * 1.6);
   }
 
   return false;
@@ -119,43 +194,48 @@ export function updateActiveLevel(managerState, shuttle, dt) {
 
 export function drawLevelDestination(ctx, managerState, pulsePhase) {
   const level = getActiveLevel(managerState);
-  const { x, y, radius, name } = level.destination;
-  const color = managerState.completed ? "#34d399" : "#facc15";
 
-  ctx.save();
+  level.destinations.forEach((dest, idx) => {
+    const isReached = managerState.completed || idx < managerState.destinationIndex;
+    const isCurrent = !managerState.completed && idx === managerState.destinationIndex;
+    const color = isReached ? "#34d399" : isCurrent ? "#facc15" : "#64748b";
 
-  const ringR = radius + Math.sin(pulsePhase * 2.2) * 4;
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = managerState.completed ? 0.9 : 0.65;
-  ctx.lineWidth = 2.4;
-  ctx.setLineDash([6, 5]);
-  ctx.beginPath();
-  ctx.arc(x, y, ringR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+    ctx.save();
 
-  if (managerState.pulse > 0) {
-    ctx.globalAlpha = managerState.pulse * 0.8;
-    ctx.lineWidth = 3;
+    const ringR = dest.radius + (isCurrent ? Math.sin(pulsePhase * 2.2) * 4 : 0);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = isReached ? 0.85 : isCurrent ? 0.72 : 0.35;
+    ctx.lineWidth = isCurrent ? 2.4 : 1.6;
+    ctx.setLineDash([6, 5]);
     ctx.beginPath();
-    ctx.arc(x, y, radius + (1 - managerState.pulse) * 55, 0, Math.PI * 2);
+    ctx.arc(dest.x, dest.y, ringR, 0, Math.PI * 2);
     ctx.stroke();
-  }
+    ctx.setLineDash([]);
 
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "rgba(7, 11, 20, 0.92)";
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(x - 74, y - 58, 148, 22, 6);
-  ctx.fill();
-  ctx.stroke();
+    if (isCurrent && managerState.pulse > 0) {
+      ctx.globalAlpha = managerState.pulse * 0.8;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(dest.x, dest.y, dest.radius + (1 - managerState.pulse) * 55, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
-  ctx.fillStyle = color;
-  ctx.font = "700 10px 'JetBrains Mono', Consolas, monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(managerState.completed ? "DELIVERED ✓" : `GOAL: ${name}`, x, y - 47);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(7, 11, 20, 0.92)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(dest.x - 80, dest.y - 58, 160, 22, 6);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.restore();
+    ctx.fillStyle = color;
+    ctx.font = "700 9.5px 'JetBrains Mono', Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const prefix = level.destinations.length > 1 ? `${idx + 1}/${level.destinations.length}: ` : "GOAL: ";
+    ctx.fillText(isReached ? `${dest.name} ✓` : `${prefix}${dest.name}`, dest.x, dest.y - 47);
+
+    ctx.restore();
+  });
 }
