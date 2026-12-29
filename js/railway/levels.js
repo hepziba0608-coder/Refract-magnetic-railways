@@ -11,7 +11,7 @@ export const LEVELS = [
     badge: "LEVEL 01",
     title: "First Magnetic Transit",
     tip: "Switch J-01 to Outer Loop (Click J-01 or Press J / P)",
-    activeSplitterCount: 1,
+    activeSplitterCount: 0,
     startSegmentId: "top-straight",
     startT: 0.05,
     destinations: [
@@ -41,7 +41,7 @@ export const LEVELS = [
     badge: "LEVEL 02",
     title: "Polarity Cascade",
     tip: "Set M-03 to (-) to pass South Terminal, then switch J-03 to (+) Relay Bay!",
-    activeSplitterCount: 1,
+    activeSplitterCount: 0,
     startSegmentId: "top-straight",
     startT: 0.05,
     destinations: [
@@ -112,7 +112,7 @@ export const LEVELS = [
     badge: "LEVEL 04",
     title: "Hyperbolic Nexus",
     tip: "Avoid Overload Block! Route J-01 -> Central, flip Polarity (-), take J-04 Cross-Bridge -> Relay & South!",
-    activeSplitterCount: 1,
+    activeSplitterCount: 0,
     startSegmentId: "top-straight",
     startT: 0.05,
     obstacles: [

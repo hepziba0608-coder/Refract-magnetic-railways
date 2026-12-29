@@ -230,7 +230,7 @@ export class Game {
 
   getActiveSplitters() {
     const level = getActiveLevel(this.levelState);
-    return this.splitters.slice(0, level.activeSplitterCount || 1);
+    return this.splitters.slice(0, level.activeSplitterCount ?? 0);
   }
 
   selectLevel(index) {
@@ -531,8 +531,13 @@ export class Game {
         : "CLEAR";
     }
     if (this.hudSplit) {
-      const route = this.splitters[0].routes[this.splitters[0].selectedIndex];
-      this.hudSplit.textContent = `${route.label.toUpperCase()} ${route.strengthPct}%`;
+      const activeSplitters = this.getActiveSplitters();
+      if (activeSplitters.length === 0) {
+        this.hudSplit.textContent = "OFF";
+      } else {
+        const route = activeSplitters[0].routes[activeSplitters[0].selectedIndex];
+        this.hudSplit.textContent = `${route.label.toUpperCase()} ${route.strengthPct}%`;
+      }
     }
     if (this.hudScore) {
       this.hudScore.textContent = String(this.scoreState.totalScore);

@@ -175,6 +175,11 @@ export function applyMagneticSplitting(splitters, shuttle, network, dt) {
     }
 
     const activeRoute = splitter.routes[splitter.selectedIndex];
+    const junction = network.byId.get(splitter.junctionId);
+    if (junction) {
+      junction.activeBranch = activeRoute.junctionBranch;
+    }
+
     const dist = Math.hypot(shuttle.position.x - splitter.x, shuttle.position.y - splitter.y);
 
     if (dist <= splitter.radius) {
@@ -185,11 +190,6 @@ export function applyMagneticSplitting(splitters, shuttle, network, dt) {
         splitter.pulse = 1;
         shuttle.setSpeedMultiplier(activeRoute.speedMultiplier);
         shuttle.setDirection(activeRoute.direction);
-
-        const junction = network.byId.get(splitter.junctionId);
-        if (junction) {
-          junction.activeBranch = activeRoute.junctionBranch;
-        }
 
         if (activeRoute.direction < 0) {
           shuttle.segmentId = activeRoute.targetSegment;
