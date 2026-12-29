@@ -26,6 +26,7 @@ export class CargoShuttle {
     this.direction = 1; // 1 = forward, -1 = reverse
     this.isPaused = false;
     this.animPhase = 0;
+    this.lastFieldId = null;
     this.wakeParticles = [];
     this.wakeTimer = 0;
 

@@ -7,6 +7,12 @@ import {
   drawSurroundings,
   drawTracks,
 } from "./railway/environment.js";
+import {
+  applyMagneticInfluence,
+  createMagneticFields,
+  cycleFieldPolarity,
+  drawMagneticFields,
+} from "./railway/magnetics.js";
 import { WORLD_HEIGHT, WORLD_WIDTH, createTrackNetwork } from "./railway/trackData.js";
 
 export class Game {
@@ -18,16 +24,22 @@ export class Game {
     this.pulsePhase = 0;
     this.lastTime = 0;
     this.showGrid = options.showGrid ?? true;
+    this.showFields = true;
 
     this.network = createTrackNetwork();
+    this.magneticFields = createMagneticFields();
     this.shuttle = new CargoShuttle(this.network, "top-straight", 175);
     this.hoveredJunctionId = null;
+    this.hoveredFieldId = null;
+    this.activeField = null;
     this.viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
 
     this.hudDirection = document.getElementById("hud-direction");
     this.hudSpeed = document.getElementById("hud-speed");
+    this.hudMagnet = document.getElementById("hud-magnet");
     this.pauseBtn = document.getElementById("ctrl-pause");
     this.reverseBtn = document.getElementById("ctrl-reverse");
+    this.fieldsBtn = document.getElementById("ctrl-fields");
     this.speedBtns = Array.from(document.querySelectorAll(".dock-btn--speed"));
 
     this.handleResize = this.resize.bind(this);
@@ -40,6 +52,10 @@ export class Game {
     };
     this.handleReverseClick = () => {
       this.shuttle.reverseDirection();
+      this.syncControlsUI();
+    };
+    this.handleFieldsClick = () => {
+      this.showFields = !this.showFields;
       this.syncControlsUI();
     };
     this.handleSpeedClicks = this.speedBtns.map((btn) => {
@@ -65,6 +81,7 @@ export class Game {
     this.canvas.addEventListener("click", this.handlePointerClick);
     this.pauseBtn?.addEventListener("click", this.handlePauseClick);
     this.reverseBtn?.addEventListener("click", this.handleReverseClick);
+    this.fieldsBtn?.addEventListener("click", this.handleFieldsClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.addEventListener("click", handler));
     this.syncControlsUI();
   }
@@ -95,6 +112,14 @@ export class Game {
     };
   }
 
+  findFieldAt(worldX, worldY) {
+    return this.magneticFields.find((field) => {
+      const badgeX = field.linkedJunctionId ? field.x - 44 : field.x + 36;
+      const badgeY = field.linkedJunctionId ? field.y + 34 : field.y;
+      return Math.abs(worldX - badgeX) <= 28 && Math.abs(worldY - badgeY) <= 16;
+    });
+  }
+
   findJunctionAt(worldX, worldY) {
     return this.network.segments.find((seg) => {
       if (seg.type !== "junction") return false;
@@ -104,16 +129,25 @@ export class Game {
 
   onPointerMove(event) {
     const world = this.screenToWorld(event.clientX, event.clientY);
-    const hit = this.findJunctionAt(world.x, world.y);
-    this.hoveredJunctionId = hit ? hit.id : null;
-    this.canvas.style.cursor = hit ? "pointer" : "default";
+    const fieldHit = this.showFields ? this.findFieldAt(world.x, world.y) : null;
+    const junctionHit = fieldHit ? null : this.findJunctionAt(world.x, world.y);
+
+    this.hoveredFieldId = fieldHit ? fieldHit.id : null;
+    this.hoveredJunctionId = junctionHit ? junctionHit.id : null;
+    this.canvas.style.cursor = fieldHit || junctionHit ? "pointer" : "default";
   }
 
   onPointerClick(event) {
     const world = this.screenToWorld(event.clientX, event.clientY);
-    const hit = this.findJunctionAt(world.x, world.y);
-    if (hit) {
-      hit.activeBranch = (hit.activeBranch + 1) % hit.branches.length;
+    const fieldHit = this.showFields ? this.findFieldAt(world.x, world.y) : null;
+    if (fieldHit) {
+      cycleFieldPolarity(fieldHit);
+      return;
+    }
+
+    const junctionHit = this.findJunctionAt(world.x, world.y);
+    if (junctionHit) {
+      junctionHit.activeBranch = (junctionHit.activeBranch + 1) % junctionHit.branches.length;
     }
   }
 
@@ -126,6 +160,9 @@ export class Game {
       this.syncControlsUI();
     } else if (event.key === "r" || event.key === "R") {
       this.shuttle.reverseDirection();
+      this.syncControlsUI();
+    } else if (event.key === "f" || event.key === "F") {
+      this.showFields = !this.showFields;
       this.syncControlsUI();
     } else if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
       this.shuttle.setDirection(1);
@@ -158,8 +195,16 @@ export class Game {
     if (this.reverseBtn) {
       this.reverseBtn.classList.toggle("is-active", this.shuttle.direction < 0);
     }
+    if (this.fieldsBtn) {
+      this.fieldsBtn.classList.toggle("is-active", this.showFields);
+    }
     if (this.hudDirection) {
       this.hudDirection.textContent = this.shuttle.direction >= 0 ? "FWD" : "REV";
+    }
+    if (this.hudMagnet) {
+      this.hudMagnet.textContent = this.activeField
+        ? `${this.activeField.label}:${this.activeField.polarity}`
+        : "CLEAR";
     }
     this.speedBtns.forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.speed) === this.shuttle.baseSpeed);
@@ -186,6 +231,7 @@ export class Game {
     this.canvas.removeEventListener("click", this.handlePointerClick);
     this.pauseBtn?.removeEventListener("click", this.handlePauseClick);
     this.reverseBtn?.removeEventListener("click", this.handleReverseClick);
+    this.fieldsBtn?.removeEventListener("click", this.handleFieldsClick);
     this.handleSpeedClicks.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
   }
 
@@ -201,9 +247,22 @@ export class Game {
 
   update(dt) {
     this.pulsePhase += dt * 2;
+    const prevDir = this.shuttle.direction;
+    const prevField = this.activeField?.id ?? null;
+
+    this.activeField = applyMagneticInfluence(
+      this.magneticFields,
+      this.shuttle,
+      this.network,
+      dt
+    );
     this.shuttle.update(dt);
+
     if (this.hudSpeed) {
       this.hudSpeed.textContent = String(Math.round(Math.abs(this.shuttle.currentSpeed)));
+    }
+    if (prevDir !== this.shuttle.direction || prevField !== (this.activeField?.id ?? null)) {
+      this.syncControlsUI();
     }
   }
 
@@ -222,6 +281,15 @@ export class Game {
 
     drawBackgroundElements(ctx, this.pulsePhase, this.showGrid);
     drawSurroundings(ctx, this.pulsePhase);
+    if (this.showFields) {
+      drawMagneticFields(
+        ctx,
+        this.magneticFields,
+        this.shuttle,
+        this.pulsePhase,
+        this.hoveredFieldId
+      );
+    }
     drawTracks(ctx, this.network, this.pulsePhase);
     drawStations(ctx, this.pulsePhase);
     drawJunctions(ctx, this.network, this.pulsePhase, this.hoveredJunctionId);
